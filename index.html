@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>메인텍 통합 제작리스트</title>
+    <link rel="icon" href="https://i.imgur.com/pMa42ko.jpg">
+    <style>
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0; height: 100%;
+            font-family: 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f4f7f6;
+            color: #222;
+        }
+
+        /* ================= 🔐 로그인 화면 (사내 톤에 맞춘 깔끔한 라이트 스타일) ================= */
+        #loginScreen {
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px;
+            background: #eef2f5;
+        }
+        .login-card {
+            width: 100%; max-width: 390px;
+            background: #ffffff;
+            border: 1px solid #dbe2ea;
+            border-top: 4px solid #0056b3;
+            border-radius: 10px;
+            padding: 28px 26px 24px;
+            box-shadow: 0 8px 24px rgba(15, 35, 66, 0.1);
+            text-align: center;
+        }
+        .login-logo { height: 38px; border-radius: 5px; box-shadow: 0 1px 4px rgba(0,0,0,0.16); margin-bottom: 10px; }
+        .login-title { margin: 0 0 6px; font-size: 20px; font-weight: 800; color: #0f3d7a; letter-spacing: -0.4px; }
+        .login-sub { font-size: 12.5px; color: #555; margin-bottom: 16px; line-height: 1.5; }
+        .login-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-bottom: 16px; }
+        .login-chips span {
+            font-size: 11.5px; padding: 3px 9px; border-radius: 12px;
+            background: #f1f5f9; border: 1px solid #dbe2ea; color: #0f3d7a; font-weight: bold;
+        }
+        .pw-row { position: relative; margin-bottom: 10px; }
+        .pw-row input {
+            width: 100%; padding: 11px 40px 11px 12px;
+            border: 1.5px solid #cbd5e1; border-radius: 6px; font-size: 14px; outline: none;
+        }
+        .pw-row input:focus { border-color: #0056b3; box-shadow: 0 0 0 2px rgba(0,86,179,0.15); }
+        .pw-eye {
+            position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+            border: none; background: transparent; cursor: pointer; font-size: 16px; padding: 4px; color: #666;
+        }
+        .login-opt { display: flex; align-items: center; font-size: 12.5px; color: #475569; margin-bottom: 14px; }
+        .login-opt label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+        .login-btn {
+            width: 100%; padding: 11px; border: none; border-radius: 6px;
+            background: #0056b3; color: #fff; font-size: 14px; font-weight: bold; cursor: pointer;
+        }
+        .login-btn:hover:not(:disabled) { background: #004494; }
+        .login-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+        .login-err {
+            margin-top: 10px; padding: 8px 10px; border-radius: 5px;
+            background: #fff5f5; border: 1px solid #fecaca; color: #c53030;
+            font-size: 12.5px; font-weight: bold; display: none; text-align: left;
+        }
+        .login-foot { margin-top: 14px; font-size: 11px; color: #888; }
+
+        /* ================= 🖥️ 메인 앱 컨테이너 ================= */
+        #appScreen {
+            display: none;
+            height: 100vh;
+            padding: 12px 16px;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ================= ALPS 공통 통합 2단 헤더 & 네비게이션 (사내 원본 100% 동일) ================= */
+        .alps-header {
+            background: #ffffff;
+            border: 1px solid #dbe2ea;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(15, 35, 66, 0.06);
+            margin-bottom: 12px;
+            overflow: hidden;
+            width: 100%;
+            flex-shrink: 0;
+        }
+        .alps-header-top {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 14px;
+            padding: 9px 18px;
+            min-height: 48px;
+        }
+        .alps-brand { display: flex; align-items: center; gap: 10px; min-width: 0; justify-self: start; }
+        .alps-brand-logo { height: 28px; width: auto; border-radius: 5px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,0.14); flex-shrink: 0; }
+        .alps-brand-divider { width: 1px; height: 20px; background: #d0d7e2; flex-shrink: 0; }
+        .alps-page-title { margin: 0; font-size: 19px; font-weight: 800; color: #0f3d7a; letter-spacing: -0.4px; white-space: nowrap; line-height: 1.2; }
+        .alps-header-center { justify-self: center; display: flex; align-items: center; justify-content: center; }
+        .alps-header-right { justify-self: end; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+        .alps-user-pill {
+            display: inline-flex; align-items: center; padding: 4px 10px;
+            background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 14px;
+            font-size: 12px; font-weight: 700; color: #1e293b;
+        }
+        .alps-logout-btn {
+            display: inline-flex; align-items: center; padding: 5px 11px; border: none; border-radius: 6px;
+            background: #e2e8f0; color: #334155; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
+        }
+        .alps-logout-btn:hover { background: #cbd5e1; color: #0f172a; }
+        .alps-toolbar {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 7px 18px; background: #f8fafc; border-top: 1px solid #e2e8f0;
+            flex-wrap: wrap; min-height: 44px;
+        }
+        .alps-nav-tabs {
+            display: inline-flex; align-items: center; gap: 4px;
+            background: #e9eef5; padding: 3px; border-radius: 8px; border: 1px solid #dbe2ea; flex-wrap: wrap;
+        }
+        .alps-nav-tab {
+            display: inline-flex; align-items: center; justify-content: center;
+            height: 30px; padding: 0 14px; border: none; border-radius: 6px;
+            background: transparent; color: #475569; font-size: 13px; font-weight: 700;
+            font-family: inherit; cursor: pointer; white-space: nowrap; transition: all 0.16s ease;
+        }
+        .alps-nav-tab:hover { background: #ffffff; color: #0056b3; box-shadow: 0 1px 3px rgba(15,35,66,0.1); }
+        .alps-nav-tab.active { background: #0056b3; color: #ffffff; box-shadow: 0 2px 5px rgba(0,86,179,0.28); }
+        .alps-toolbar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+        .alps-tool-btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            height: 30px; padding: 0 12px; border: 1px solid #cbd5e1; border-radius: 6px;
+            font-size: 12.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+            white-space: nowrap; background: #ffffff; color: #334155; transition: all 0.15s ease;
+        }
+        .alps-tool-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+        .alps-tool-btn.primary { background: #0056b3; color: #ffffff; border-color: #0056b3; }
+        .alps-tool-btn.primary:hover { background: #004494; }
+
+        /* 공정사양서 빨간 펄스 미적용 배지 (사내 원본 그대로) */
+        @keyframes pulse {
+            0%, 100% { background-color: #dc2626; box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+            50% { background-color: #b91c1c; box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+        }
+        #unverified-badge {
+            display: none; background-color: #dc2626; color: #ffffff;
+            font-size: 12.5px; padding: 5px 14px; border-radius: 14px; font-weight: 700;
+            letter-spacing: -0.2px; animation: pulse 1.6s ease-in-out infinite;
+            cursor: pointer; white-space: nowrap;
+        }
+
+        /* ================= 메인 워크스페이스 영역 ================= */
+        .workspace {
+            flex: 1; min-height: 0;
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+
+        /* 공통 버튼 & 필터 칩 (사내 원본 그대로) */
+        .btn {
+            padding: 6px 12px; cursor: pointer; border: 1px solid #ccc; background: #fff;
+            border-radius: 4px; font-size: 13px; font-weight: bold; font-family: inherit;
+            display: inline-flex; justify-content: center; align-items: center; gap: 4px; white-space: nowrap;
+        }
+        .btn:hover { background: #f4f4f4; }
+        .btn-blue { background: #0056b3; color: #fff; border-color: #0056b3; }
+        .btn-blue:hover { background: #004494; }
+
+        .q-filter {
+            padding: 4px 12px; border: 1px solid #007bff; background: #fff; color: #007bff;
+            border-radius: 15px; cursor: pointer; font-size: 12px; font-weight: bold;
+            font-family: inherit; transition: 0.15s; white-space: nowrap;
+        }
+        .q-filter:hover { background: #e8f4ff; }
+        .q-filter.active { background: #007bff; color: #fff; }
+        .q-client { border-color: #fd7e14; color: #fd7e14; }
+        .q-client:hover { background: #fff4e6; }
+        .q-client.active { background: #fd7e14; color: #fff; border-color: #fd7e14; }
+        .q-filter-red { background: #ffcccc !important; color: #cc0000 !important; border-color: #ff9999 !important; }
+        .q-filter-red:hover { background: #ffb3b3 !important; }
+        .q-filter-red.active { background: #cc0000 !important; color: #ffffff !important; border-color: #990000 !important; }
+
+        /* ================= 📋 탭 1: 통합 제작리스트 (사내 원본 레이아웃 그대로) ================= */
+        .list-layout {
+            display: flex; gap: 14px; flex: 1; min-height: 0; overflow: hidden;
+            background: #ffffff; border: 1px solid #ddd; border-radius: 6px; padding: 10px;
+        }
+        .sidebar {
+            width: 245px; flex-shrink: 0; border-right: 1px solid #ccc; padding-right: 10px;
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .sidebar-controls {
+            flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 4px;
+            padding-bottom: 8px; border-bottom: 1px dashed #ccc; margin-bottom: 8px;
+        }
+        .btn-3 {
+            flex: 1 1 30%; padding: 5px 4px; font-size: 12px; cursor: pointer;
+            background: #fff; border: 1px solid #ccc; border-radius: 3px; font-family: inherit;
+        }
+        .btn-3:hover { background: #f2f6fb; }
+        .btn-4 {
+            flex: 1 1 17%; padding: 5px 2px; font-size: 11.5px; cursor: pointer;
+            background: #fff; border: 1px solid #ccc; border-radius: 3px; text-align: center; font-family: inherit;
+        }
+        .btn-4:hover { background: #eef4ff; border-color: #007bff; color: #0056b3; }
+        .sidebar-list { flex: 1; overflow-y: auto; padding-right: 4px; font-size: 13px; }
+        .year-group { margin-top: 8px; font-weight: bold; }
+        .year-group:first-child { margin-top: 0; }
+        .year-group label, .type-item label { cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+        .type-item { margin-left: 18px; margin-top: 3px; font-weight: normal; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+        .type-cnt { font-size: 11px; color: #777; }
+
+        .list-content { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+        .search-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 7px; flex-shrink: 0; }
+        .radio-group {
+            display: inline-flex; gap: 10px; align-items: center; background: #fff;
+            padding: 5px 10px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; white-space: nowrap;
+        }
+        .radio-group label { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+        .search-bar input[type="text"] {
+            flex: 1; min-width: 180px; padding: 6px 10px; font-size: 13.5px;
+            border: 1px solid #ccc; border-radius: 4px; outline: none;
+        }
+        .search-bar input[type="text"]:focus { border-color: #007bff; }
+        .filter-row { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; margin-bottom: 6px; flex-shrink: 0; }
+        .mobile-list-bar { display: none; gap: 6px; align-items: center; margin-bottom: 7px; flex-wrap: wrap; }
+
+        /* 통합 제작리스트 메인 표 (사내 원본 #ccffcc 연초록 헤더 + #ffe8a1 호버 그대로!) */
+        .list-table-wrap { flex: 1; overflow: auto; border: 1px solid #ddd; background: #fff; position: relative; }
+        table.main-table {
+            border-collapse: separate; border-spacing: 0; min-width: 100%;
+            white-space: nowrap; font-size: 13px; margin-bottom: 24px;
+        }
+        table.main-table th, table.main-table td {
+            border-bottom: 1px solid #ddd; border-right: 1px solid #ddd;
+            padding: 6px 8px; text-align: left; vertical-align: middle;
+        }
+        table.main-table thead { position: sticky; top: 0; z-index: 20; }
+        table.main-table thead th {
+            background-color: #ccffcc !important; color: #111 !important;
+            font-weight: bold; text-align: center;
+        }
+        table.main-table thead th.sticky-title {
+            background: #eef2f5 !important; font-size: 13.5px; color: #0056b3 !important;
+            border-bottom: 2px solid #ccc; text-align: left; padding: 0;
+        }
+        .sticky-title-content { position: sticky; left: 0; display: inline-block; padding: 7px 10px; }
+        table.main-table tbody tr { cursor: pointer; }
+        table.main-table tbody tr:nth-child(odd) td { background-color: #ffffff; }
+        table.main-table tbody tr:nth-child(even) td { background-color: #f2f2f2; }
+        table.main-table tbody tr:hover td { background-color: #ffe8a1 !important; }
+        table.main-table tbody tr.red-row:nth-child(odd) td { background-color: #ffe6e6; color: #cc0000; }
+        table.main-table tbody tr.red-row:nth-child(even) td { background-color: #ffcccc; color: #cc0000; }
+        table.main-table tbody tr.red-row:hover td { background-color: #ffb3b3 !important; }
+        table.main-table td.col-sticky-0 { position: sticky; left: 0; z-index: 4; font-weight: bold; }
+        table.main-table thead th.col-sticky-0 { position: sticky; left: 0; z-index: 25; }
+        table.main-table td.due-urgent { background: #ffe4e6 !important; color: #b91c1c; font-weight: bold; }
+        table.main-table td.due-soon { background: #fef3c7 !important; color: #92400e; font-weight: bold; }
+        .badge-wait {
+            display: inline-block; padding: 2px 7px; border-radius: 10px;
+            background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; font-size: 11px; font-weight: bold;
+        }
+
+        /* 우측 하단 빠른 스크롤 이동 플로팅 버튼 (사내 원본 그대로) */
+        .scroll-fab-wrap {
+            position: fixed; right: 26px; bottom: 24px; display: flex; flex-direction: column;
+            gap: 6px; z-index: 900; opacity: 0.78; transition: opacity 0.2s;
+        }
+        .scroll-fab-wrap:hover { opacity: 1; }
+        .scroll-fab {
+            width: 36px; height: 36px; border-radius: 50%; border: 1px solid #0056b3;
+            background: rgba(255,255,255,0.95); color: #0056b3; font-size: 15px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .scroll-fab:hover { background: #0056b3; color: #fff; }
+
+        /* ================= 📊📑⚙️ ALPS 3개 탭 공통 (사내 원본 #0056b3 파란 헤더 그대로) ================= */
+        .alps-panel { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+        .alps-filter-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 10px; padding: 0 4px; gap: 12px; flex-wrap: wrap; flex-shrink: 0;
+        }
+        .alps-year-select {
+            height: 32px; min-width: 145px; padding: 0 10px;
+            border-radius: 4px; border: 1px solid #0056b3; font-weight: bold;
+            font-size: 13px; color: #0056b3; outline: none; background: #fff;
+        }
+        .alps-quick-wrap { flex: 1; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+        .alps-search-wrap { display: flex; align-items: center; gap: 6px; }
+        .alps-search-input {
+            height: 32px; padding: 0 12px; width: 260px; max-width: 100%;
+            border: 1px solid #ccc; border-radius: 4px; font-size: 13px; background: #fff; outline: none;
+        }
+        .alps-search-input:focus { border-color: #0056b3; }
+
+        .alps-table-wrap {
+            flex: 1; min-height: 0; width: 100%; overflow: auto;
+            background: #ffffff; border: 1px solid #ccc; box-shadow: 0 2px 5px rgba(0,0,0,0.08); border-radius: 4px;
+        }
+        table.alps-table {
+            border-collapse: separate; border-spacing: 0; min-width: 100%;
+            font-size: 13px; margin: 0; white-space: nowrap;
+        }
+        table.alps-table th, table.alps-table td {
+            border-bottom: 1px solid #ddd; border-right: 1px solid #ddd;
+            padding: 9px 9px; text-align: center; background-color: #ffffff;
+        }
+        table.alps-table th:last-child, table.alps-table td:last-child { border-right: none; }
+        table.alps-table thead th {
+            height: 38px; padding: 0 10px; line-height: 1.2;
+            border-bottom: 1px solid #004494; border-right: 1px solid #2b74c7;
+            background: #0056b3; color: #ffffff; position: sticky; top: 0; z-index: 10; font-weight: bold;
+        }
+        table.alps-table tbody tr { cursor: pointer; transition: background-color 0.12s; }
+        table.alps-table tbody tr:hover td { background-color: #f0f8ff !important; }
+        table.alps-table td.col-sticky-0 { position: sticky; left: 0; z-index: 4; background: #fff; }
+        table.alps-table thead th.col-sticky-0 { left: 0; z-index: 15; }
+
+        /* 사내 대시보드 원본 상태 배지 */
+        .status-badge { display: inline-block; padding: 4px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; color: #fff; margin: 1px 2px; }
+        .status-o { background: #28a745; }
+        .status-x { background: #dc3545; }
+        .status-update { background: #ffc107; color: #333; }
+        .status-blue { background: #007bff; }
+
+        /* 공정사양서 의뢰서 셀 하이라이트 */
+        td.req-pending { background: #fff3cd !important; color: #b45309 !important; font-weight: bold; box-shadow: inset 0 0 0 1.5px #f59e0b; }
+        td.req-approved { background: #e8f5e9 !important; color: #1b5e20 !important; font-weight: bold; }
+        td.req-forced { background: #e8f2ff !important; color: #0056b3 !important; font-weight: bold; }
+        .hist-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #007bff; margin-left: 4px; vertical-align: middle; }
+
+        /* ================= 📱 카드 보기 (모바일 / 전환 시) ================= */
+        .cards-scroll { flex: 1; overflow-y: auto; padding: 4px 2px 24px; }
+        .cards-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+        .m-card {
+            background: #fff; border: 1px solid #cbd5e1; border-radius: 8px;
+            padding: 12px 14px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); cursor: pointer;
+        }
+        .m-card:hover { border-color: #0056b3; background: #fafdff; }
+        .m-card.red-row { border-color: #ff9999; background: #fff5f5; }
+        .m-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 5px; }
+        .m-no { font-size: 14px; font-weight: 800; color: #0056b3; }
+        .m-sheet-tag { font-size: 11px; padding: 2px 7px; border-radius: 10px; background: #eef2f5; color: #334155; font-weight: bold; }
+        .m-model { font-size: 14.5px; font-weight: 800; color: #111; margin-bottom: 2px; word-break: break-word; }
+        .m-part { font-size: 13px; color: #444; margin-bottom: 6px; word-break: break-word; }
+        .m-meta { display: flex; flex-wrap: wrap; gap: 5px 10px; font-size: 12px; color: #555; }
+        .m-note { margin-top: 6px; padding-top: 6px; border-top: 1px dashed #ddd; font-size: 11.5px; color: #666; }
+        .m-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding-top: 7px; border-top: 1px solid #eee; font-size: 11px; }
+
+        .load-more-wrap { text-align: center; padding: 10px 0; }
+        .empty-state { text-align: center; padding: 48px 20px; color: #666; font-size: 14px; background: #fff; border: 1px solid #ddd; border-radius: 6px; }
+
+        /* ================= 🪟 상세 정보 팝업 (사내 스타일 통일 + 사출기 3열 그리드 지원) ================= */
+        .modal-bg {
+            display: none; position: fixed; inset: 0; z-index: 2000;
+            background: rgba(0, 0, 0, 0.5); align-items: center; justify-content: center; padding: 16px;
+        }
+        .modal-box {
+            background: #fff; width: 100%; max-width: 680px; max-height: 86vh;
+            border-radius: 8px; overflow: hidden; display: flex; flex-direction: column;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.28);
+        }
+        .modal-box.wide-modal { max-width: 980px; }
+        .modal-hdr {
+            padding: 13px 18px; background: #ffffff; border-bottom: 2px solid #0056b3;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .modal-hdr h3 { margin: 0; font-size: 16px; color: #0056b3; }
+        .modal-body { padding: 14px 18px; overflow-y: auto; flex: 1; }
+        .detail-sec-title {
+            font-size: 13px; font-weight: 800; color: #0056b3;
+            margin: 12px 0 6px; padding-bottom: 4px; border-bottom: 1.5px solid #dbeafe;
+        }
+        .detail-sec-title:first-child { margin-top: 0; }
+        .detail-row { display: flex; gap: 10px; padding: 6px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+        .detail-k { width: 135px; flex-shrink: 0; font-weight: bold; color: #444; }
+        .detail-v { flex: 1; color: #111; word-break: break-word; white-space: pre-wrap; }
+        /* 사출기/레진 원본과 동일한 3열 상세 그리드 */
+        .mach-detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .mach-grid-item { border: 1px solid #e2e8f0; border-radius: 5px; padding: 8px 10px; background: #f8fafc; }
+        .mach-grid-k { font-size: 11px; color: #64748b; font-weight: bold; margin-bottom: 3px; }
+        .mach-grid-v { font-size: 13px; color: #0f172a; font-weight: bold; word-break: break-word; }
+
+        .req-box { background: #fff8e1; border: 1px solid #ffe082; border-radius: 6px; padding: 8px 10px; margin-bottom: 7px; font-size: 12.5px; line-height: 1.45; }
+        .req-box.done { background: #e8f5e9; border-color: #a5d6a7; }
+        .modal-ftr {
+            padding: 10px 18px; background: #f8f9fa; border-top: 1px solid #ddd;
+            display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;
+        }
+
+        #toast {
+            position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%);
+            background: #333; color: #fff; padding: 10px 18px; border-radius: 6px;
+            font-size: 13px; font-weight: bold; z-index: 10005; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+        }
+        #toast.show { opacity: 1; }
+
+        /* 모바일 반응형 */
+        @media (max-width: 900px) {
+            #appScreen { padding: 8px; }
+            .alps-header-top { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 8px 12px; }
+            .alps-toolbar { padding: 6px 10px; }
+            .alps-page-title { font-size: 16px; }
+            .sidebar { display: none; }
+            .mobile-list-bar { display: flex; }
+            .list-layout { padding: 8px; }
+            .alps-search-input { width: 100%; }
+            .mach-detail-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 560px) {
+            .mach-detail-grid { grid-template-columns: 1fr; }
+            .detail-k { width: 100px; }
+        }
+        @media print {
+            body, html, #appScreen, .workspace, .list-layout, .list-content, .list-table-wrap, .alps-panel, .alps-table-wrap {
+                height: auto !important; overflow: visible !important; display: block !important; border: none !important; padding: 0 !important;
+            }
+            .alps-header, .sidebar, .search-bar, .filter-row, .mobile-list-bar, .alps-filter-bar, .scroll-fab-wrap, .modal-bg { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div id="toast"></div>
+
+    <!-- 🔐 공용 비밀번호 로그인 화면 -->
+    <div id="loginScreen">
+        <div class="login-card">
+            <img class="login-logo" src="https://i.imgur.com/pMa42ko.jpg" alt="메인텍 로고">
+            <h2 class="login-title">메인텍 통합 조회 (외부 열람)</h2>
+            <div class="login-sub">회사 공용 비밀번호를 입력하면<br>암호화된 최신 데이터를 조회할 수 있습니다.</div>
+            <div class="login-chips">
+                <span>통합 제작리스트</span>
+                <span>대시보드</span>
+                <span>공정사양서</span>
+                <span>사출기/레진정보</span>
+            </div>
+            <div class="pw-row">
+                <input type="password" id="loginPw" autocomplete="one-time-code" placeholder="공용 접속 비밀번호 입력"
+                    onkeydown="if(event.key==='Enter') handleLogin()">
+                <button type="button" class="pw-eye" id="loginEyeBtn" onclick="toggleLoginEye()" title="비밀번호 보기">👁️</button>
+            </div>
+            <div class="login-opt">
+                <label><input type="checkbox" id="rememberPwChk" checked> 이 기기에서 24시간 로그인 유지</label>
+            </div>
+            <button type="button" class="login-btn" id="loginBtn" onclick="handleLogin()">🔓 접속하기</button>
+            <div class="login-err" id="loginErr"></div>
+            <div class="login-foot">🔒 AES-256 암호화 · 외부 읽기 전용 (등록·수정은 사내망에서만 가능)</div>
+        </div>
+    </div>
+
+    <!-- 🖥️ 메인 앱 화면 (사내 ALPS 공통 2단 헤더 100% 동일) -->
+    <div id="appScreen">
+        <header class="alps-header">
+            <div class="alps-header-top">
+                <div class="alps-brand">
+                    <img class="alps-brand-logo" src="https://i.imgur.com/pMa42ko.jpg" alt="메인텍 로고" onclick="switchMainTab('list')">
+                    <span class="alps-brand-divider"></span>
+                    <h1 class="alps-page-title" id="pageTitleEl">메인텍 통합 제작리스트</h1>
+                </div>
+                <div class="alps-header-center">
+                    <span id="unverified-badge" onclick="toggleSpecUnverifiedFilter()" title="클릭 시 미적용 건만 필터링합니다."></span>
+                </div>
+                <div class="alps-header-right">
+                    <span class="alps-user-pill" id="syncTimeBadge">🕒 동기화 확인 중</span>
+                    <button type="button" class="alps-logout-btn" onclick="handleLogout()">로그아웃</button>
+                </div>
+            </div>
+            <div class="alps-toolbar">
+                <nav class="alps-nav-tabs" aria-label="주요 메뉴">
+                    <button type="button" class="alps-nav-tab active" data-tab="list" onclick="switchMainTab('list')">통합 제작리스트</button>
+                    <button type="button" class="alps-nav-tab" data-tab="dash" onclick="switchMainTab('dash')">대시보드</button>
+                    <button type="button" class="alps-nav-tab" data-tab="spec" onclick="switchMainTab('spec')">공정사양서</button>
+                    <button type="button" class="alps-nav-tab" data-tab="mach" onclick="switchMainTab('mach')">사출기/레진정보</button>
+                </nav>
+                <div class="alps-toolbar-right">
+                    <span id="toolbarResultCount" style="font-size:12px; font-weight:bold; color:#475569; margin-right:4px;"></span>
+                    <button type="button" class="alps-tool-btn" id="viewModeToggleBtn" onclick="toggleViewMode()">📱 카드 보기</button>
+                    <button type="button" class="alps-tool-btn" onclick="reloadEncryptedData()">🔄 새로고침</button>
+                    <button type="button" class="alps-tool-btn" onclick="window.print()">🖨️ 인쇄</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="workspace" id="workspaceArea"></div>
+    </div>
+
+    <!-- 빠른 상/하단 이동 플로팅 버튼 (통합 제작리스트 전용) -->
+    <div class="scroll-fab-wrap" id="scrollFabWrap" style="display:none;" title="목록 빠른 이동">
+        <button class="scroll-fab" onclick="scrollActiveTable('top')" title="맨 위로 이동">▲</button>
+        <button class="scroll-fab" onclick="scrollActiveTable('bottom')" title="맨 아래로 이동">▼</button>
+    </div>
+
+    <!-- 상세 정보 모달 -->
+    <div class="modal-bg" id="detailModal" onclick="if(event.target===this) closeDetailModal()">
+        <div class="modal-box" id="detailModalBox">
+            <div class="modal-hdr">
+                <h3 id="detailTitle">상세 정보</h3>
+                <button class="btn" onclick="closeDetailModal()" style="padding:3px 9px; font-size:12px;">닫기 ✕</button>
+            </div>
+            <div class="modal-body" id="detailBody"></div>
+            <div class="modal-ftr" id="detailFooter">
+                <button class="btn" onclick="copyDetailSummary()">📋 주요 내용 복사</button>
+                <button class="btn btn-blue" onclick="closeDetailModal()">닫기</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 🔐 AES-256-CBC + HMAC-SHA256 + GZip 복호화 엔진
+        // ==========================================
+        const SESSION_KEY = 'mt_ext_auth_v1';
+        const FAIL_KEY = 'mt_ext_fail_v1';
+        const DEFAULT_CLIENTS = ["SAMSUNG","알프스","범양","INZI","SJ테크","KGMD","PHA","PHV","YMP","대현 ST","덕우전자","리모트솔루션","모베이스","서원","인탑스","진영 HNS","파인엠텍","평화정공","효림"];
+        const SPEC_COLUMNS = [
+            "Work No.", "CE No.", "ITEM", "Customer", "Part No.", "Part Name", "Tool No.",
+            "Molding Machine", "Part supplier", "Runner System", "Number of cavity",
+            "Cycle Time(S)", "Monthly Production(K)", "Total Production(K)",
+            "Picking machine", "Object of pick up", "歩留まり 1st", "歩留まり 2nd",
+            "Gate 1st", "Gate 2nd", "Resin 1st", "Resin 2nd", "Remark"
+        ];
+        const CAT_ORDER = { '신작': 1, '수정': 2, 'cnc': 3, '트리밍': 4, '현장': 5 };
+
+        let activePassword = '';
+        let dbMeta = {};
+        let savedData = {};
+        let refDataMap = {};
+        let alpsData = { years: [], processByYear: {}, reqSummary: {}, moldDb: {}, prodSpecByYear: {}, assemblyStatus: {} };
+        let machineData = {};
+        let moldStages = {};
+
+        // 공통 UI 상태
+        let activeMainTab = 'list';
+        let viewMode = (window.innerWidth <= 768) ? 'card' : 'table';
+        let lastDetailText = '';
+        let searchTimer = null;
+
+        // 탭 1 (통합 제작리스트) 상태 - 사내 원본처럼 복수 연도/시트 체크 지원
+        let listCheckedKeys = new Set(); // "2026||신작금형LIST"
+        let listScope = 'single';        // 'single' | 'global'
+        let listProgress = 'all';        // 'all' | 'progress' | 'waiting'
+        let listRedOnly = false;
+        let listActiveClients = [];
+        let listQuery = '';
+        let listLimit = 300;
+        let lastListFlatRows = [];
+
+        // 탭 2 (ALPS 대시보드) 상태
+        let dashYear = '';
+        let dashItemFilter = 'ALL';
+        let dashQuery = '';
+        let lastDashRows = [];
+
+        // 탭 3 (공정사양서) 상태
+        let specYear = '';
+        let specItemFilter = 'ALL';
+        let specUnverifiedOnly = false;
+        let specQuery = '';
+        let lastSpecRows = [];
+
+        // 탭 4 (사출기/레진정보) 상태
+        let machSheet = '';
+        let machFilters = [];
+        let machQuery = '';
+        let machLimit = 300;
+        let lastMachRows = [];
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(window.__tt);
+            window.__tt = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+        function escHtml(s) {
+            return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function escAttr(s) {
+            return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+        function toggleLoginEye() {
+            const inp = document.getElementById('loginPw'), btn = document.getElementById('loginEyeBtn');
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.textContent = show ? '🙈' : '👁️';
+        }
+        function showLoginErr(msg) {
+            const el = document.getElementById('loginErr');
+            el.textContent = msg;
+            el.style.display = msg ? 'block' : 'none';
+        }
+        async function gunzipBytes(u8) {
+            const ds = new DecompressionStream('gzip');
+            const writer = ds.writable.getWriter();
+            writer.write(u8);
+            writer.close();
+            const outBuf = await new Response(ds.readable).arrayBuffer();
+            return new TextDecoder('utf-8').decode(outBuf);
+        }
+        async function decryptVault(arrayBuffer, password) {
+            if (!window.crypto || !window.crypto.subtle) throw new Error('보안 복호화(HTTPS 또는 localhost) 환경에서만 접속할 수 있습니다.');
+            const bytes = new Uint8Array(arrayBuffer);
+            if (bytes.length < 70) throw new Error('암호화 데이터 파일(data.enc)이 손상되었습니다.');
+            if (String.fromCharCode(bytes[0], bytes[1], bytes[2], bytes[3]) !== 'MT01') throw new Error('지원하지 않는 암호화 파일 형식입니다.');
+            const salt = bytes.slice(4, 20), iv = bytes.slice(20, 36), expectedMac = bytes.slice(36, 68), cipherBytes = bytes.slice(68);
+            const pwKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+            const keyBytes = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, pwKey, 512));
+            const aesKeyRaw = keyBytes.slice(0, 32), macKeyRaw = keyBytes.slice(32, 64);
+            const macTarget = new Uint8Array(36 + cipherBytes.length);
+            macTarget.set(bytes.slice(0, 36), 0);
+            macTarget.set(cipherBytes, 36);
+            const macKey = await crypto.subtle.importKey('raw', macKeyRaw, { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+            if (!(await crypto.subtle.verify('HMAC', macKey, expectedMac, macTarget))) throw new Error('PW_MISMATCH');
+            const aesKey = await crypto.subtle.importKey('raw', aesKeyRaw, { name: 'AES-CBC' }, false, ['decrypt']);
+            const gzBuf = await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, aesKey, cipherBytes);
+            return JSON.parse(await gunzipBytes(new Uint8Array(gzBuf)));
+        }
+        async function fetchAndDecrypt(password) {
+            const res = await fetch('data.enc?v=' + Date.now(), { cache: 'no-store' });
+            if (!res.ok) throw new Error(`암호화 데이터 파일(data.enc)을 불러올 수 없습니다. (HTTP ${res.status})`);
+            return await decryptVault(await res.arrayBuffer(), password);
+        }
+        function getFailState() { try { return JSON.parse(localStorage.getItem(FAIL_KEY) || '{"cnt":0,"until":0}'); } catch { return { cnt: 0, until: 0 }; } }
+        function setFailState(s) { try { localStorage.setItem(FAIL_KEY, JSON.stringify(s)); } catch { } }
+
+        async function handleLogin(autoPw) {
+            const fail = getFailState(), now = Date.now();
+            if (!autoPw && fail.until > now) {
+                showLoginErr(`비밀번호 입력 오류가 누적되어 ${Math.ceil((fail.until - now) / 1000)}초 후 다시 시도할 수 있습니다.`);
+                return;
+            }
+            const inp = document.getElementById('loginPw');
+            const pw = (autoPw !== undefined ? autoPw : inp.value).trim();
+            if (!pw) { showLoginErr('공용 비밀번호를 입력해 주세요.'); inp.focus(); return; }
+            const btn = document.getElementById('loginBtn');
+            btn.disabled = true; btn.textContent = '🔐 복호화 및 불러오는 중...'; showLoginErr('');
+            try {
+                const payload = await fetchAndDecrypt(pw);
+                setFailState({ cnt: 0, until: 0 });
+                activePassword = pw;
+                if (document.getElementById('rememberPwChk').checked) localStorage.setItem(SESSION_KEY, JSON.stringify({ pw, exp: Date.now() + 86400000 }));
+                else localStorage.removeItem(SESSION_KEY);
+                applyDecryptedPayload(payload);
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('appScreen').style.display = 'flex';
+            } catch (e) {
+                if (e.message === 'PW_MISMATCH') {
+                    if (autoPw) { localStorage.removeItem(SESSION_KEY); showLoginErr('공용 비밀번호가 변경되었습니다. 새 비밀번호를 입력해 주세요.'); }
+                    else {
+                        const nextCnt = (fail.cnt || 0) + 1;
+                        const until = nextCnt >= 5 ? Date.now() + 30000 : 0;
+                        setFailState({ cnt: nextCnt >= 5 ? 0 : nextCnt, until });
+                        showLoginErr(until ? '❌ 비밀번호 5회 오류로 30초간 잠금 처리되었습니다.' : `❌ 공용 비밀번호가 일치하지 않습니다. (${nextCnt}/5회)`);
+                        inp.select();
+                    }
+                } else showLoginErr('⚠️ ' + e.message);
+            } finally {
+                btn.disabled = false; btn.textContent = '🔓 접속하기';
+            }
+        }
+        function handleLogout() {
+            localStorage.removeItem(SESSION_KEY);
+            activePassword = ''; savedData = {}; refDataMap = {}; machineData = {};
+            alpsData = { years: [], processByYear: {}, reqSummary: {}, moldDb: {}, prodSpecByYear: {}, assemblyStatus: {} };
+            document.getElementById('appScreen').style.display = 'none';
+            document.getElementById('scrollFabWrap').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('loginPw').value = '';
+            document.getElementById('loginPw').focus();
+            showToast('로그아웃되었습니다.');
+        }
+        async function reloadEncryptedData() {
+            if (!activePassword) return;
+            showToast('🔄 최신 데이터를 불러오는 중...');
+            try {
+                applyDecryptedPayload(await fetchAndDecrypt(activePassword), true);
+                showToast('✅ 최신 데이터로 갱신되었습니다.');
+            } catch (e) {
+                if (e.message === 'PW_MISMATCH') { alert('공용 비밀번호가 변경되었습니다. 다시 로그인해 주세요.'); handleLogout(); }
+                else showToast('❌ 갱신 실패: ' + e.message);
+            }
+        }
+
+        // ==========================================
+        // 📦 초기화 및 탭 제어
+        // ==========================================
+        function getSheetCatKey(s) {
+            const lo = String(s || '').toLowerCase();
+            if (lo.includes('신작')) return '신작';
+            if (lo.includes('수정')) return '수정';
+            if (lo.includes('cnc')) return 'cnc';
+            if (lo.includes('트리밍')) return '트리밍';
+            if (lo.includes('현장')) return '현장';
+            return '기타';
+        }
+        function sortSheets(arr) {
+            return [...arr].sort((a, b) => (CAT_ORDER[getSheetCatKey(a)] || 99) - (CAT_ORDER[getSheetCatKey(b)] || 99) || a.localeCompare(b));
+        }
+        function buildMoldStages(moldDb) {
+            const stages = {};
+            for (const cat in (moldDb || {})) {
+                for (const pNo in moldDb[cat]) {
+                    let status = 'FINAL', clean = String(pNo).trim();
+                    if (clean.endsWith('_EDIT')) { status = 'EDIT'; clean = clean.replace('_EDIT', ''); }
+                    else if (clean.endsWith('_FINISH')) { status = 'FINISH'; clean = clean.replace('_FINISH', ''); }
+                    else if (clean.endsWith('_FINAL')) { status = 'FINAL'; clean = clean.replace('_FINAL', ''); }
+                    let base = clean, isS1 = false, isS2 = false;
+                    const m1 = base.match(/[_ \-\(\)]*(1차|1차측|1차 측|1ST)\)?$/i);
+                    const m2 = base.match(/[_ \-\(\)]*(2차|2차측|2차 측|2ND)\)?$/i);
+                    if (m1) { isS1 = true; base = base.substring(0, m1.index).trim(); }
+                    else if (m2) { isS2 = true; base = base.substring(0, m2.index).trim(); }
+                    if (!stages[base]) stages[base] = {};
+                    if (isS1) { stages[base].stage1 = status; stages[base].partName1 = clean; }
+                    else if (isS2) { stages[base].stage2 = status; stages[base].partName2 = clean; }
+                    else { stages[base].exact = status; stages[base].partNameExact = clean; }
+                }
+            }
+            return stages;
+        }
+        function applyDefaultListSelection() {
+            listCheckedKeys.clear();
+            const years = Object.keys(savedData).sort((a, b) => b.localeCompare(a));
+            // 사내 기본 설정(최근 2개년 신작)과 동일하게 자동 선택
+            const pickYears = years.slice(0, 2);
+            for (const y of pickYears) {
+                for (const s of sortSheets(Object.keys(savedData[y] || {}))) {
+                    if (getSheetCatKey(s) === '신작') listCheckedKeys.add(`${y}||${s}`);
+                }
+            }
+            if (listCheckedKeys.size === 0 && years.length > 0) {
+                const firstS = sortSheets(Object.keys(savedData[years[0]] || {}))[0];
+                if (firstS) listCheckedKeys.add(`${years[0]}||${firstS}`);
+            }
+        }
+        function applyDecryptedPayload(payload, keepSelection) {
+            dbMeta = payload.meta || {};
+            savedData = payload.savedData || {};
+            refDataMap = payload.refDataMap || {};
+            alpsData = payload.alps || { years: [], processByYear: {}, reqSummary: {}, moldDb: {}, prodSpecByYear: {}, assemblyStatus: {} };
+            machineData = payload.machineData || {};
+            moldStages = buildMoldStages(alpsData.moldDb);
+
+            document.getElementById('syncTimeBadge').textContent = dbMeta.syncedAt ? `🕒 ${dbMeta.syncedAt}` : '🕒 암호화 DB';
+
+            if (!keepSelection || listCheckedKeys.size === 0) applyDefaultListSelection();
+            const aYears = Object.keys(alpsData.processByYear || {}).sort((a, b) => b.localeCompare(a));
+            if (!keepSelection || !alpsData.processByYear[dashYear]) dashYear = aYears[0] || '';
+            if (!keepSelection || !alpsData.processByYear[specYear]) specYear = aYears[0] || '';
+            const mSheets = Object.keys(machineData);
+            if (!keepSelection || !machineData[machSheet]) machSheet = mSheets[0] || '';
+
+            updateViewToggleLabel();
+            renderActiveTab();
+        }
+        function updateViewToggleLabel() {
+            document.getElementById('viewModeToggleBtn').textContent = (viewMode === 'card') ? '🖥️ 표 보기' : '📱 카드 보기';
+        }
+        function toggleViewMode() {
+            viewMode = (viewMode === 'card') ? 'table' : 'card';
+            updateViewToggleLabel();
+            renderActiveTab();
+        }
+        function switchMainTab(tab) {
+            if (!['list', 'dash', 'spec', 'mach'].includes(tab)) return;
+            activeMainTab = tab;
+            document.querySelectorAll('.alps-nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+            renderActiveTab();
+        }
+        function renderActiveTab() {
+            const titleMap = {
+                list: '메인텍 통합 제작리스트',
+                dash: 'ALPS 통합 대시보드',
+                spec: '공정사양서 DB',
+                mach: '사출기/레진 정보'
+            };
+            document.getElementById('pageTitleEl').textContent = titleMap[activeMainTab];
+            document.title = titleMap[activeMainTab];
+            document.getElementById('unverified-badge').style.display = 'none';
+            document.getElementById('scrollFabWrap').style.display = (activeMainTab === 'list') ? 'flex' : 'none';
+
+            if (activeMainTab === 'list') renderListShell();
+            else if (activeMainTab === 'dash') renderDashShell();
+            else if (activeMainTab === 'spec') renderSpecShell();
+            else if (activeMainTab === 'mach') renderMachShell();
+        }
+        function debouncedRun(fn) { clearTimeout(searchTimer); searchTimer = setTimeout(fn, 150); }
+        function scrollActiveTable(dir) {
+            const el = document.querySelector('.list-table-wrap, .alps-table-wrap, .cards-scroll');
+            if (!el) return;
+            el.scrollTo({ top: dir === 'top' ? 0 : el.scrollHeight, behavior: 'smooth' });
+        }
+
+        function matchSearchQuery(rowTextLower, numValue, rawQuery) {
+            const q = String(rawQuery || '').trim().toLowerCase();
+            if (!q) return true;
+            const orGroups = q.split(',').map(s => s.trim()).filter(Boolean);
+            if (orGroups.length === 0) return true;
+            return orGroups.some(group => group.split(/\s+/).filter(Boolean).every(term => {
+                const m = term.match(/^(>=|<=|>|<|=)(\d+(?:\.\d+)?)$/);
+                if (m && numValue !== null && !isNaN(numValue)) {
+                    const op = m[1], v = parseFloat(m[2]);
+                    if (op === '>') return numValue > v;
+                    if (op === '>=') return numValue >= v;
+                    if (op === '<') return numValue < v;
+                    if (op === '<=') return numValue <= v;
+                    if (op === '=') return numValue === v;
+                }
+                return rowTextLower.includes(term);
+            }));
+        }
+
+        // ==========================================================
+        // 📋 탭 1: 메인텍 통합 제작리스트 (사내 원본 그대로)
+        // ==========================================================
+        function getPaddedNum(raw) {
+            const s = String(raw ?? '').trim();
+            return /^\d+$/.test(s) ? (s.length < 3 ? s.padStart(3, '0') : s) : '';
+        }
+        function detectSheetMeta(rows, sheetName) {
+            const r0 = rows[0] || [], r1 = rows[1] || [];
+            const colCnt = Math.max(r0.length, r1.length);
+            const labels = [];
+            let orderCol = -1, dueCol = -1, workerCol = -1, clientCol = -1, noteCol = -1;
+            const partCol = sheetName.includes('수정') ? 4 : 2;
+            for (let i = 0; i < colCnt; i++) {
+                const t0 = String(r0[i] || '').replace(/\s+/g, ' ').trim();
+                const t1 = String(r1[i] || '').replace(/\s+/g, ' ').trim();
+                labels.push((t0 && t1 && t0 !== t1) ? `${t0} ${t1}` : (t0 || t1 || `열${i + 1}`));
+                const j = (t0 + t1).replace(/\s/g, '');
+                if (orderCol === -1 && (j.includes('발주') || j.includes('접수일'))) orderCol = i;
+                if (dueCol === -1 && (j.includes('납기') || j.includes('완료일') || j.includes('목표일'))) dueCol = i;
+                if (workerCol === -1 && (j.includes('담당') || j.includes('설계') || j.includes('작업자') || j.includes('사상'))) workerCol = i;
+                if (clientCol === -1 && (j.includes('업체') || j.includes('고객') || j.includes('발주처') || j.includes('거래처'))) clientCol = i;
+                if (noteCol === -1 && (j.includes('비고') || j.includes('특이') || j.includes('내용'))) noteCol = i;
+            }
+            return { colCnt, labels, r0, r1, partCol, orderCol, dueCol, workerCol, clientCol, noteCol };
+        }
+        function parseDueDiffDays(rawDate) {
+            const m = String(rawDate ?? '').trim().match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
+            if (!m) return null;
+            const d = new Date(+m[1], +m[2] - 1, +m[3]), t = new Date(); t.setHours(0, 0, 0, 0);
+            return Math.round((d - t) / 86400000);
+        }
+
+        function renderListShell() {
+            const ws = document.getElementById('workspaceArea');
+            const years = Object.keys(savedData).sort((a, b) => b.localeCompare(a));
+            const mobYearOpts = years.map(y => `<option value="${escAttr(y)}">${escHtml(y)}년</option>`).join('');
+
+            ws.innerHTML = `
+                <div class="list-layout">
+                    <div class="sidebar">
+                        <div class="sidebar-controls">
+                            <button class="btn-3" onclick="listCheckAll(false)">전체 해제</button>
+                            <button class="btn-3" onclick="listInvertCheck()">반전</button>
+                            <button class="btn-3" onclick="applyDefaultListSelection(); renderListSidebar(); renderListQuickFilters(); renderListBody()" style="font-weight:bold; color:#0056b3;">기본 목록</button>
+                            <button class="btn-4" onclick="listCheckByType('신작')">신작</button>
+                            <button class="btn-4" onclick="listCheckByType('현장')">현장</button>
+                            <button class="btn-4" onclick="listCheckByType('수정')">수정</button>
+                            <button class="btn-4" onclick="listCheckByType('cnc')">CNC</button>
+                            <button class="btn-4" onclick="listCheckByType('트리밍')">트리밍</button>
+                        </div>
+                        <div class="sidebar-list" id="listSidebarEl"></div>
+                    </div>
+                    <div class="list-content">
+                        <div class="mobile-list-bar">
+                            <select class="alps-year-select" id="mobYearSel" onchange="mobileSelectYear(this.value)">${mobYearOpts}</select>
+                            <button class="btn" style="font-size:12px;" onclick="listCheckByType('신작')">신작</button>
+                            <button class="btn" style="font-size:12px;" onclick="listCheckByType('수정')">수정</button>
+                            <button class="btn" style="font-size:12px;" onclick="listCheckByType('cnc')">CNC</button>
+                            <button class="btn" style="font-size:12px;" onclick="listCheckByType('트리밍')">트리밍</button>
+                        </div>
+                        <div class="search-bar">
+                            <div class="radio-group">
+                                <label><input type="radio" name="extProg" value="all" ${listProgress === 'all' ? 'checked' : ''} onchange="listProgress='all'; renderListBody()"> 📋 전체</label>
+                                <label><input type="radio" name="extProg" value="progress" ${listProgress === 'progress' ? 'checked' : ''} onchange="listProgress='progress'; renderListBody()"> ⏳ 진행중</label>
+                                <label><input type="radio" name="extProg" value="waiting" ${listProgress === 'waiting' ? 'checked' : ''} onchange="listProgress='waiting'; renderListBody()"> 🟡 제작대기</label>
+                            </div>
+                            <div class="radio-group" style="background-color:#e8f4f8; border-color:#b8daff;">
+                                <label style="color:#0056b3; font-weight:bold;"><input type="radio" name="extScope" value="single" ${listScope === 'single' ? 'checked' : ''} onchange="listScope='single'; renderListBody()"> 📄 단일 검색</label>
+                                <label style="color:#856404; font-weight:bold;"><input type="radio" name="extScope" value="global" ${listScope === 'global' ? 'checked' : ''} onchange="listScope='global'; renderListBody()"> 🌐 통합 검색</label>
+                            </div>
+                            <input type="text" id="listSearchInp" value="${escAttr(listQuery)}" placeholder="🔍 검색 (예: >3000 삼성 KEY, 알프스) | 띄어쓰기: AND | 쉼표: OR"
+                                oninput="listQuery=this.value; listLimit=300; debouncedRun(renderListBody)">
+                            <button class="btn" onclick="resetListFilters()">🔄 초기화</button>
+                        </div>
+                        <div class="filter-row" id="clientFiltersEl"></div>
+                        <div class="filter-row" id="quickFiltersEl"></div>
+                        <div class="list-table-wrap" id="listBodyEl"></div>
+                    </div>
+                </div>`;
+
+            renderListSidebar();
+            renderListClientFilters();
+            renderListQuickFilters();
+            renderListBody();
+        }
+
+        function renderListSidebar() {
+            const box = document.getElementById('listSidebarEl');
+            if (!box) return;
+            const years = Object.keys(savedData).sort((a, b) => b.localeCompare(a));
+            box.innerHTML = years.map(y => {
+                const sheets = sortSheets(Object.keys(savedData[y] || {}));
+                const allChecked = sheets.length > 0 && sheets.every(s => listCheckedKeys.has(`${y}||${s}`));
+                const itemsHtml = sheets.map(s => {
+                    const k = `${y}||${s}`;
+                    const cnt = Math.max(0, (savedData[y][s]?.length || 2) - 2);
+                    return `<div class="type-item">
+                        <label><input type="checkbox" ${listCheckedKeys.has(k) ? 'checked' : ''} onchange="toggleListKey('${escAttr(k)}', this.checked)"> ${escHtml(s)}</label>
+                        <span class="type-cnt">${cnt}</span>
+                    </div>`;
+                }).join('');
+                return `<div class="year-group">
+                    <label><input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleListYear('${escAttr(y)}', this.checked)"> 📁 ${escHtml(y)}년</label>
+                    ${itemsHtml}
+                </div>`;
+            }).join('');
+        }
+        function toggleListKey(key, chk) {
+            if (chk) listCheckedKeys.add(key); else listCheckedKeys.delete(key);
+            renderListSidebar(); renderListQuickFilters(); renderListBody();
+        }
+        function toggleListYear(y, chk) {
+            for (const s of Object.keys(savedData[y] || {})) {
+                const k = `${y}||${s}`;
+                if (chk) listCheckedKeys.add(k); else listCheckedKeys.delete(k);
+            }
+            renderListSidebar(); renderListQuickFilters(); renderListBody();
+        }
+        function mobileSelectYear(y) {
+            listCheckedKeys.clear();
+            const sheets = sortSheets(Object.keys(savedData[y] || {}));
+            const pick = sheets.find(s => getSheetCatKey(s) === '신작') || sheets[0];
+            if (pick) listCheckedKeys.add(`${y}||${pick}`);
+            renderListSidebar(); renderListQuickFilters(); renderListBody();
+        }
+        function listCheckAll(flag) {
+            listCheckedKeys.clear();
+            if (flag) {
+                for (const y in savedData) for (const s in savedData[y]) listCheckedKeys.add(`${y}||${s}`);
+            }
+            renderListSidebar(); renderListQuickFilters(); renderListBody();
+        }
+        function listInvertCheck() {
+            const next = new Set();
+            for (const y in savedData) for (const s in savedData[y]) {
+                const k = `${y}||${s}`;
+                if (!listCheckedKeys.has(k)) next.add(k);
+            }
+            listCheckedKeys = next;
+            renderListSidebar(); renderListQuickFilters(); renderListBody();
+        }
+        function listCheckByType(cat) {
+            const years = Object.keys(savedData).sort((a, b) => b.localeCompare(a));
+            // 현재 선택된 연도가 있으면 그 연도들, 없으면 최근 2개년
+            const activeYears = new Set(Array.from(listCheckedKeys).map(k => k.split('||')[0]));
+            const targetYears = activeYears.size > 0 ? Array.from(activeYears) : years.slice(0, 2);
+            listCheckedKeys.clear();
+            for (const y of targetYears) {
+                for (const s of Object.keys(savedData[y] || {})) {
+                    if (getSheetCatKey(s) === cat) listCheckedKeys.add(`${y}||${s}`);
+                }
+            }
+            renderListSidebar(); renderListQuickFilters(); renderListBody();
+        }
+        function renderListClientFilters() {
+            const el = document.getElementById('clientFiltersEl');
+            if (!el) return;
+            el.innerHTML = `<span style="font-size:12px; font-weight:bold; color:#fd7e14; margin-right:2px;">🏢 양산처:</span>` +
+                DEFAULT_CLIENTS.map(c => `<button type="button" class="q-filter q-client${listActiveClients.includes(c) ? ' active' : ''}" onclick="toggleListClient('${escAttr(c)}')">${escHtml(c)}</button>`).join('');
+        }
+        function toggleListClient(c) {
+            const idx = listActiveClients.indexOf(c);
+            if (idx > -1) listActiveClients.splice(idx, 1); else listActiveClients.push(c);
+            renderListClientFilters(); renderListBody();
+        }
+        function renderListQuickFilters() {
+            const el = document.getElementById('quickFiltersEl');
+            if (!el) return;
+            const years = Object.keys(savedData).sort((a, b) => b.localeCompare(a)).slice(0, 5);
+            const activeYears = new Set(Array.from(listCheckedKeys).map(k => k.split('||')[0]));
+            el.innerHTML = `<span style="font-size:12px; font-weight:bold; color:#0056b3; margin-right:2px;">📅 빠른연도:</span>` +
+                years.map(y => `<button type="button" class="q-filter${activeYears.has(y) ? ' active' : ''}" onclick="toggleQuickYear('${escAttr(y)}')">${escHtml(y)}년</button>`).join('') +
+                `<button type="button" class="q-filter q-filter-red${listRedOnly ? ' active' : ''}" onclick="listRedOnly=!listRedOnly; renderListQuickFilters(); renderListBody()">🔴 보류/취소만</button>`;
+        }
+        function toggleQuickYear(y) {
+            const hasY = Array.from(listCheckedKeys).some(k => k.startsWith(y + '||'));
+            if (hasY) {
+                for (const k of Array.from(listCheckedKeys)) if (k.startsWith(y + '||')) listCheckedKeys.delete(k);
+            } else {
+                const pick = sortSheets(Object.keys(savedData[y] || {})).find(s => getSheetCatKey(s) === '신작') || Object.keys(savedData[y] || {})[0];
+                if (pick) listCheckedKeys.add(`${y}||${pick}`);
+            }
+            renderListSidebar(); renderListQuickFilters(); renderListBody();
+        }
+        function resetListFilters() {
+            listQuery = ''; listProgress = 'all'; listScope = 'single'; listRedOnly = false; listActiveClients = []; listLimit = 300;
+            applyDefaultListSelection();
+            renderListShell();
+        }
+
+        function renderListBody() {
+            const wrap = document.getElementById('listBodyEl');
+            if (!wrap) return;
+            // 통합 검색 모드 + 검색어/양산처 필터가 있으면 전체 연도·시트 스캔
+            const useGlobal = (listScope === 'global' && (listQuery.trim() !== '' || listActiveClients.length > 0 || listRedOnly));
+            const targetPairs = [];
+            const years = Object.keys(savedData).sort((a, b) => b.localeCompare(a));
+            for (const y of years) {
+                for (const s of sortSheets(Object.keys(savedData[y] || {}))) {
+                    if (useGlobal || listCheckedKeys.has(`${y}||${s}`)) targetPairs.push({ year: y, sheet: s });
+                }
+            }
+
+            lastListFlatRows = [];
+            const groups = [];
+            let totalMatched = 0;
+
+            for (const pair of targetPairs) {
+                const rows = savedData[pair.year]?.[pair.sheet];
+                if (!rows || rows.length <= 2) continue;
+                const meta = detectSheetMeta(rows, pair.sheet);
+                const isNew = pair.sheet.includes('신작');
+                const matched = [];
+                for (let r = 2; r < rows.length; r++) {
+                    const row = rows[r];
+                    if (!Array.isArray(row)) continue;
+                    const rowText = row.map(v => String(v ?? '').trim()).join(' ').trim();
+                    if (!rowText) continue;
+                    const rawNo = String(row[0] ?? '').trim();
+                    const isWait = (rawNo === '');
+                    const numNo = /^\d+$/.test(rawNo) ? parseInt(rawNo, 10) : null;
+                    const isRed = /보류|취소|중단|삭제/.test(rowText);
+                    const dueStr = (meta.dueCol >= 0) ? String(row[meta.dueCol] ?? '').trim() : '';
+                    const diffDays = parseDueDiffDays(dueStr);
+
+                    if (listRedOnly && !isRed) continue;
+                    if (listProgress === 'waiting' && !isWait) continue;
+                    if (listProgress === 'progress' && (isRed || (diffDays !== null && diffDays < 0))) continue;
+
+                    let refInfo = null;
+                    if (isNew) {
+                        const pk = getPaddedNum(rawNo);
+                        if (pk && refDataMap[pair.year]?.[pk]) refInfo = refDataMap[pair.year][pk];
+                    }
+                    const fullText = (pair.year + '년 ' + rowText + ' ' + (refInfo ? (refInfo.worker + ' ' + refInfo.moldBase) : '')).toLowerCase();
+                    if (listActiveClients.length > 0 && !listActiveClients.some(c => fullText.includes(c.toLowerCase()))) continue;
+                    if (!matchSearchQuery(fullText, numNo, listQuery)) continue;
+
+                    const flatIdx = lastListFlatRows.length;
+                    const item = { flatIdx, year: pair.year, sheet: pair.sheet, row, meta, isWait, isRed, diffDays, dueStr, refInfo };
+                    lastListFlatRows.push(item);
+                    matched.push(item);
+                }
+                if (matched.length > 0) {
+                    totalMatched += matched.length;
+                    groups.push({ year: pair.year, sheet: pair.sheet, meta, isNew, items: matched });
+                }
+            }
+
+            document.getElementById('toolbarResultCount').textContent = `총 ${totalMatched.toLocaleString()}건`;
+            if (totalMatched === 0) {
+                wrap.innerHTML = `<div class="empty-state" style="border:none;">🔍 조건에 맞는 제작리스트 항목이 없습니다. (좌측 목록에서 연도/시트를 선택하거나 검색어를 확인해 주세요)</div>`;
+                return;
+            }
+
+            if (viewMode === 'card') {
+                const cards = [...lastListFlatRows].reverse().slice(0, listLimit);
+                const moreBtn = (lastListFlatRows.length > listLimit)
+                    ? `<div class="load-more-wrap"><button class="btn btn-blue" onclick="listLimit+=300; renderListBody()">➕ 더 보기 (${cards.length} / ${lastListFlatRows.length}건)</button></div>` : '';
+                wrap.innerHTML = `<div class="cards-scroll" style="padding:8px;"><div class="cards-wrap">${cards.map(it => {
+                    const noBadge = it.isWait ? `<span class="badge-wait">제작대기</span>` : `<span class="m-no">#${escHtml(it.row[0])}</span>`;
+                    const ord = (it.meta.orderCol >= 0) ? String(it.row[it.meta.orderCol] || '').trim() : '';
+                    const worker = (it.meta.workerCol >= 0) ? String(it.row[it.meta.workerCol] || '').trim() : '';
+                    const client = (it.meta.clientCol >= 0) ? String(it.row[it.meta.clientCol] || '').trim() : '';
+                    const note = (it.meta.noteCol >= 0) ? String(it.row[it.meta.noteCol] || '').trim() : '';
+                    return `<div class="m-card ${it.isRed ? 'red-row' : ''}" onclick="openListDetail(${it.flatIdx})">
+                        <div class="m-card-top"><div>${noBadge}</div><span class="m-sheet-tag">${it.year}년 · ${escHtml(it.sheet)}</span></div>
+                        <div class="m-model">${escHtml(it.row[1] || '-')}</div>
+                        <div class="m-part">${escHtml(it.row[it.meta.partCol] || '')}</div>
+                        <div class="m-meta">
+                            ${ord ? `<span>발주 ${escHtml(ord)}</span>` : ''}
+                            ${it.dueStr ? `<span>납기 ${escHtml(it.dueStr)}</span>` : ''}
+                            ${worker ? `<span>담당 ${escHtml(worker)}</span>` : ''}
+                            ${client ? `<span>업체 ${escHtml(client)}</span>` : ''}
+                        </div>
+                        ${note ? `<div class="m-note">${escHtml(note)}</div>` : ''}
+                    </div>`;
+                }).join('')}</div>${moreBtn}</div>`;
+                return;
+            }
+
+            // PC 표 보기: 사내 원본과 똑같이 섹션별 띠지 + #ccffcc 2줄 헤더 + 줄무늬 + 노란 호버!
+            const tablesHtml = groups.map(g => {
+                const m = g.meta;
+                const showRef = g.isNew && Object.keys(refDataMap).length > 0;
+                const totalCols = m.colCnt + (showRef ? 1 : 0);
+                let h0 = '<tr>', h1 = '<tr>';
+                for (let c = 0; c < m.colCnt; c++) {
+                    const v0 = String(m.r0[c] || '').replace(/\r?\n/g, ' ').trim();
+                    const v1 = String(m.r1[c] || '').replace(/\r?\n/g, ' ').trim();
+                    const cls = (c === 0) ? ' class="col-sticky-0"' : '';
+                    let span = 1;
+                    if (v0 !== '') {
+                        while (c + span < m.colCnt && String(m.r0[c + span] || '').trim() === '' && String(m.r1[c + span] || '').trim() !== '') span++;
+                    }
+                    if (span > 1) {
+                        h0 += `<th colspan="${span}">${escHtml(v0)}</th>`;
+                        for (let k = 0; k < span; k++) h1 += `<th>${escHtml(String(m.r1[c + k] || '').trim())}</th>`;
+                        c += (span - 1);
+                    } else if (v0 === v1 || v1 === '') {
+                        h0 += `<th rowspan="2"${cls}>${escHtml(v0)}</th>`;
+                    } else {
+                        h0 += `<th${cls}>${escHtml(v0)}</th>`;
+                        h1 += `<th>${escHtml(v1)}</th>`;
+                    }
+                }
+                if (showRef) h0 += '<th rowspan="2">M/B가공업체(참조)</th>';
+                h0 += '</tr>'; h1 += '</tr>';
+
+                const bodyHtml = g.items.map(it => {
+                    let tr = `<tr class="${it.isRed ? 'red-row' : ''}" onclick="openListDetail(${it.flatIdx})">`;
+                    for (let c = 0; c < m.colCnt; c++) {
+                        let cellHtml = escHtml(it.row[c] ?? '');
+                        let cls = (c === 0) ? 'col-sticky-0' : '';
+                        if (c === 0 && it.isWait) cellHtml = `<span class="badge-wait">제작대기</span>`;
+                        if (c === m.dueCol && it.diffDays !== null) {
+                            if (it.diffDays <= 2) cls += ' due-urgent';
+                            else if (it.diffDays <= 7) cls += ' due-soon';
+                        }
+                        if (showRef && c === m.workerCol && it.refInfo && it.refInfo.worker) {
+                            const mw = String(it.row[c] || '').replace(/\s/g, ''), rw = String(it.refInfo.worker || '').replace(/\s/g, '');
+                            if (mw !== rw && rw !== '') {
+                                cellHtml = mw === ''
+                                    ? `<span style="color:#0d6efd;font-weight:bold;">${escHtml(it.refInfo.worker)}</span>`
+                                    : `<span style="color:#6f42c1;font-weight:bold;">${cellHtml} <span style="font-size:10.5px;">(${escHtml(it.refInfo.worker)})</span></span>`;
+                            }
+                        }
+                        tr += `<td class="${cls.trim()}">${cellHtml}</td>`;
+                    }
+                    if (showRef) tr += `<td style="color:#15803d;font-weight:bold;">${escHtml(it.refInfo?.moldBase || '')}</td>`;
+                    return tr + '</tr>';
+                }).join('');
+
+                return `<table class="main-table">
+                    <thead>
+                        <tr><th colspan="${totalCols}" class="sticky-title"><span class="sticky-title-content">📂 ${escHtml(g.year)}년 - ${escHtml(g.sheet)} (${g.items.length}건)</span></th></tr>
+                        ${h0}${h1}
+                    </thead>
+                    <tbody>${bodyHtml}</tbody>
+                </table>`;
+            }).join('');
+
+            wrap.innerHTML = tablesHtml;
+            // 단일 목록 조회 시 사내 원본처럼 하단(최신 항목)으로 부드럽게 이동
+            if (groups.length === 1 && !listQuery.trim()) {
+                wrap.scrollTop = wrap.scrollHeight;
+            }
+        }
+
+        function openListDetail(flatIdx) {
+            const it = lastListFlatRows[flatIdx];
+            if (!it) return;
+            const noTxt = it.isWait ? '제작대기' : `#${it.row[0]}`;
+            document.getElementById('detailTitle').textContent = `[${it.year}년 ${it.sheet}] ${noTxt} · ${it.row[1] || ''}`;
+            lastDetailText = `${it.row[0] || '제작대기'} ${it.row[1] || ''} ${it.row[it.meta.partCol] || ''}`.trim();
+            let html = '';
+            for (let c = 0; c < it.meta.colCnt; c++) {
+                const v = String(it.row[c] ?? '').trim();
+                if (!v && c > 2) continue;
+                html += `<div class="detail-row"><div class="detail-k">${escHtml(it.meta.labels[c])}</div><div class="detail-v">${c === 0 && !v ? '<span class="badge-wait">제작대기</span>' : escHtml(v || '-')}</div></div>`;
+            }
+            if (it.refInfo && (it.refInfo.worker || it.refInfo.moldBase)) {
+                if (it.refInfo.worker) html += `<div class="detail-row"><div class="detail-k">사상 담당(참조)</div><div class="detail-v" style="color:#0d6efd;font-weight:bold;">${escHtml(it.refInfo.worker)}</div></div>`;
+                if (it.refInfo.moldBase) html += `<div class="detail-row"><div class="detail-k">M/B 가공업체</div><div class="detail-v" style="color:#15803d;font-weight:bold;">${escHtml(it.refInfo.moldBase)}</div></div>`;
+            }
+            showDetailModal(html);
+        }
+
+        // ==========================================================
+        // 📊 공통 ALPS 의뢰서 검증 로직 (사내 원본 100% 동일)
+        // ==========================================================
+        function getAlpsVal(p, col) {
+            const cell = p && p[col];
+            return (cell && typeof cell === 'object') ? String(cell.value ?? '').trim() : String(cell ?? '').trim();
+        }
+        function _extractResinParts(rawVal) {
+            const s = String(rawVal || '').replace(/（/g, '(').replace(/）/g, ')').trim();
+            const o = s.indexOf('('), c = s.lastIndexOf(')');
+            let code = s, inner = '', head = '';
+            if (o !== -1 && c > o) {
+                code = s.slice(0, o).trim(); inner = s.slice(o + 1, c).trim();
+                const n = inner.indexOf('('); head = (n !== -1 ? inner.slice(0, n) : inner).trim();
+            }
+            return { full: s.toLowerCase().replace(/\s+/g, ''), code: code.toLowerCase().replace(/\s+/g, ''), inner: inner.toLowerCase().replace(/\s+/g, ''), innerHead: head.toLowerCase().replace(/\s+/g, '') };
+        }
+        function verifyAlpsRequest(grp, reqVal, actVal) {
+            if (!reqVal || !actVal) return false;
+            const gLo = String(grp || '').toLowerCase(), rS = String(reqVal).toLowerCase().replace(/\s+/g, ''), aS = String(actVal).toLowerCase().replace(/\s+/g, '');
+            if (grp === "게이트") {
+                const rg = rS.replace(/surmarine/g, 'submarine'), ag = aS.replace(/surmarine/g, 'submarine');
+                for (const t of ["pin","side","sub","curve","under","direct","valve","tunnel","film","tab","edge"]) if (rg.includes(t) && ag.includes(t)) return true;
+                return rg === ag;
+            } else if (grp === "부도마리") {
+                const rn = parseFloat(rS.replace(/[^0-9.-]/g, '')), an = parseFloat(aS.replace(/[^0-9.-]/g, ''));
+                return !isNaN(rn) && !isNaN(an) && an <= (rn + 0.5);
+            } else if (grp === "사출기") {
+                const rn = parseFloat(rS.replace(/[^0-9.]/g, '')), ms = String(actVal).match(/\d+(\.\d+)?/g);
+                return !!(ms && !isNaN(rn) && parseFloat(ms[ms.length - 1]) >= rn);
+            } else if (gLo.includes("resin") || String(grp || '').includes("레진")) {
+                const ap = _extractResinParts(actVal), rp = _extractResinParts(reqVal), rc = rp.full.replace(/^\((.*)\)$/, '$1');
+                const rti = rp.inner || rc, rth = rp.innerHead || rti;
+                if (ap.inner) {
+                    if (ap.inner === rti || ap.innerHead === rth) return (rp.inner && rp.code) ? (ap.code === rp.code) : true;
+                    return (!rp.inner && ap.code && ap.code === rc) ? true : false;
+                }
+                return ap.full === rc || ap.full === rp.full;
+            } else if (gLo === "runner system") {
+                const rr = rS.replace(/[ｾセ세][ﾐミ미]/g, 'semi').replace(/runner/g, ''), ar = aS.replace(/[ｾセ세][ﾐミ미]/g, 'semi').replace(/runner/g, '');
+                if (rr.includes("hot") && rr.includes("semi")) return ar.includes("hot") && ar.includes("semi");
+                if (rr === "hot") return ar.includes("hot");
+                if (rr === "cold") return ar.includes("cold");
+                return rr === ar || rS === aS;
+            } else if (grp === "양산처") return rS.replace(/\(주\)|㈜|주식회사/g, '') === aS.replace(/\(주\)|㈜|주식회사/g, '');
+            else if (gLo === "number of cavity") return rS.replace(/cavity|cav|개/g, '') === aS.replace(/cavity|cav|개/g, '');
+            else if (gLo === "cycle time(s)" || gLo === "monthly production(k)" || gLo === "total production(k)") {
+                const rn = parseFloat(rS.replace(/,/g, '').replace(/[^0-9.-]/g, '')), an = parseFloat(aS.replace(/,/g, '').replace(/[^0-9.-]/g, ''));
+                return (!isNaN(rn) && !isNaN(an)) ? Math.abs(an - rn) <= 0.05 : rS === aS;
+            }
+            return rS === aS;
+        }
+        function getColReqGroup(col) {
+            if (col === "Molding Machine") return "사출기";
+            if (col === "Part supplier") return "양산처";
+            if (col.includes("歩留まり")) return "부도마리";
+            if (col.includes("Gate")) return "게이트";
+            return col;
+        }
+        function evalPartCellReq(partNo, col, actVal) {
+            const rObj = (alpsData.reqSummary || {})[partNo]?.[getColReqGroup(col)];
+            if (!rObj) return null;
+            const grp = getColReqGroup(col);
+            if (rObj.forceApprove) return { state: 'forced', grp, rObj };
+            if (grp === "부도마리" || grp === "게이트") {
+                if (col.includes("1st") && rObj.target1st) return { state: verifyAlpsRequest(grp, rObj.targetValue1st, actVal) ? 'approved' : 'pending', grp, rObj };
+                if (col.includes("2nd") && rObj.target2nd) return { state: verifyAlpsRequest(grp, rObj.targetValue2nd, actVal) ? 'approved' : 'pending', grp, rObj };
+                return null;
+            }
+            return { state: verifyAlpsRequest(grp, rObj.targetValueSingle, actVal) ? 'approved' : 'pending', grp, rObj };
+        }
+        function countAlpsPending(partNo, p) {
+            let cnt = 0;
+            for (const col of SPEC_COLUMNS) {
+                const st = evalPartCellReq(partNo, col, getAlpsVal(p, col));
+                if (st && st.state === 'pending') cnt++;
+            }
+            return cnt;
+        }
+        function getUniqueAlpsItems(year) {
+            const db = (alpsData.processByYear || {})[year] || {}, set = new Set();
+            for (const pNo in db) {
+                const fw = getAlpsVal(db[pNo], 'ITEM').replace(/_/g, ' ').trim().split(/\s+/)[0];
+                if (fw) set.add(fw);
+            }
+            return Array.from(set).sort();
+        }
+        function renderMoldBadgeHtml(partNo) {
+            const info = moldStages[String(partNo || '').trim()];
+            const make = (st, lbl) => {
+                let cls = 'status-o', txt = '작성 완료';
+                if (st === 'EDIT') { cls = 'status-update'; txt = '작성중'; }
+                else if (st === 'FINISH') { cls = 'status-blue'; txt = '입력 완료'; }
+                return `<span class="status-badge ${cls}">${lbl ? lbl + ' ' : ''}${txt}</span>`;
+            };
+            if (!info) return '<span class="status-badge status-x">미작성</span>';
+            if (info.stage1 !== undefined || info.stage2 !== undefined) {
+                return (info.stage1 !== undefined ? make(info.stage1, '1ST') : '') + (info.stage2 !== undefined ? make(info.stage2, '2ND') : '');
+            }
+            return info.exact !== undefined ? make(info.exact, '') : '<span class="status-badge status-x">미작성</span>';
+        }
+        function renderProdBadgeHtml(year, partNo) {
+            const st = ((alpsData.prodSpecByYear || {})[year] || {})[partNo];
+            if (st === 'FINISH') return '<span class="status-badge status-o">작성 완료</span>';
+            if (st === 'EDIT') return '<span class="status-badge status-update">작성중</span>';
+            return '<span class="status-badge status-x">미작성</span>';
+        }
+        function renderAsmBadgeHtml(partNo) {
+            const asm = (alpsData.assemblyStatus || {})[partNo];
+            if (asm && asm.status === 'DONE') {
+                return `<span class="status-badge status-o" title="${escAttr(asm.updatedAt || '')}">작성 완료</span>` +
+                    (asm.userName ? `<div style="font-size:10.5px;color:#64748b;margin-top:2px;">${escHtml(asm.userName)}</div>` : '');
+            }
+            return '<span class="status-badge status-x">미작성</span>';
+        }
+
+        // ==========================================================
+        // 📊 탭 2: ALPS 통합 대시보드 (사내 원본 그대로)
+        // ==========================================================
+        function renderDashShell() {
+            const ws = document.getElementById('workspaceArea');
+            const years = Object.keys(alpsData.processByYear || {}).sort((a, b) => b.localeCompare(a));
+            if (!years.includes(dashYear)) dashYear = years[0] || '';
+            const items = getUniqueAlpsItems(dashYear);
+            if (dashItemFilter !== 'ALL' && !items.includes(dashItemFilter)) dashItemFilter = 'ALL';
+
+            const yearOpts = years.map(y => `<option value="${escAttr(y)}"${dashYear === y ? ' selected' : ''}>${escHtml(y)}년도</option>`).join('');
+            const itemBtns = [`<button type="button" class="q-filter${dashItemFilter === 'ALL' ? ' active' : ''}" onclick="dashItemFilter='ALL'; renderDashShell()">전체 보기</button>`]
+                .concat(items.map(w => `<button type="button" class="q-filter${dashItemFilter === w ? ' active' : ''}" onclick="dashItemFilter='${escAttr(w)}'; renderDashShell()">${escHtml(w)}</button>`)).join('');
+
+            ws.innerHTML = `
+                <div class="alps-panel">
+                    <div class="alps-filter-bar">
+                        <select class="alps-year-select" onchange="dashYear=this.value; dashItemFilter='ALL'; renderDashShell()">${yearOpts || '<option>데이터 없음</option>'}</select>
+                        <div class="alps-quick-wrap">${itemBtns}</div>
+                        <div class="alps-search-wrap">
+                            <input type="text" class="alps-search-input" id="dashSearchInp" value="${escAttr(dashQuery)}" placeholder="부품명, ITEM, Part No 검색..."
+                                oninput="dashQuery=this.value; debouncedRun(renderDashBody)">
+                        </div>
+                    </div>
+                    <div class="${viewMode === 'card' ? 'cards-scroll' : 'alps-table-wrap'}" id="dashBodyEl"></div>
+                </div>`;
+            renderDashBody();
+        }
+        function renderDashBody() {
+            const box = document.getElementById('dashBodyEl');
+            if (!box) return;
+            const db = (alpsData.processByYear || {})[dashYear] || {};
+            const parts = Object.keys(db).sort((a, b) => getAlpsVal(db[a], 'Work No.').localeCompare(getAlpsVal(db[b], 'Work No.')));
+            const rows = [];
+            for (const partNo of parts) {
+                const p = db[partNo];
+                const workNo = getAlpsVal(p, 'Work No.'), ceNo = getAlpsVal(p, 'CE No.'), item = getAlpsVal(p, 'ITEM');
+                const customer = getAlpsVal(p, 'Customer'), supplier = getAlpsVal(p, 'Part supplier'), partName = getAlpsVal(p, 'Part Name');
+                if (dashItemFilter !== 'ALL' && !item.startsWith(dashItemFilter)) continue;
+                if (!matchSearchQuery(`${workNo} ${ceNo} ${item} ${customer} ${supplier} ${partNo} ${partName}`.toLowerCase(), null, dashQuery)) continue;
+                rows.push({ year: dashYear, partNo, p, workNo, ceNo, item, customer, supplier, partName, pendingCnt: countAlpsPending(partNo, p) });
+            }
+            lastDashRows = rows;
+            document.getElementById('toolbarResultCount').textContent = `총 ${rows.length}건`;
+            if (rows.length === 0) { box.innerHTML = `<div class="empty-state" style="border:none;">검색 결과가 없습니다.</div>`; return; }
+
+            if (viewMode === 'card') {
+                box.innerHTML = `<div class="cards-wrap">${rows.map((it, idx) => `
+                    <div class="m-card" onclick="openAlpsPartDetail(${idx}, 'dash')">
+                        <div class="m-card-top"><span class="m-no">${escHtml(it.partNo)}</span><span class="m-sheet-tag" style="color:#dc3545;">${escHtml(it.workNo || '-')}</span></div>
+                        <div class="m-model">${escHtml(it.item)}</div>
+                        <div class="m-part">${escHtml(it.partName)}</div>
+                        <div class="m-meta"><span>${escHtml(it.ceNo)}</span><span>${escHtml(it.customer)}</span><span>${escHtml(it.supplier)}</span></div>
+                        <div class="m-badges">
+                            <span>공정 ${it.pendingCnt > 0 ? `<span class="status-badge status-update">미확정</span>` : `<span class="status-badge status-o">확정</span>`}</span>
+                            <span>제작 ${renderProdBadgeHtml(it.year, it.partNo)}</span>
+                            <span>인자 ${renderMoldBadgeHtml(it.partNo)}</span>
+                            <span>조립도 ${renderAsmBadgeHtml(it.partNo)}</span>
+                        </div>
+                    </div>`).join('')}</div>`;
+            } else {
+                box.innerHTML = `<table class="alps-table">
+                    <thead><tr>
+                        <th class="col-sticky-0" style="width:80px;">Work No.</th>
+                        <th>CE No.</th><th>ITEM</th><th>Customer</th><th>양산처</th>
+                        <th>Part No.</th><th>Part Name</th><th>공정사양서</th><th>제작사양서</th><th>인자서류</th><th>조립도</th>
+                    </tr></thead>
+                    <tbody>${rows.map((it, idx) => `
+                        <tr onclick="openAlpsPartDetail(${idx}, 'dash')">
+                            <td class="col-sticky-0" style="color:#dc3545;font-weight:bold;">${escHtml(it.workNo)}</td>
+                            <td>${escHtml(it.ceNo)}</td>
+                            <td>${escHtml(it.item)}</td>
+                            <td>${escHtml(it.customer)}</td>
+                            <td>${escHtml(it.supplier)}</td>
+                            <td style="color:#0056b3;font-weight:bold;">${escHtml(it.partNo)}</td>
+                            <td>${escHtml(it.partName)}</td>
+                            <td>${it.pendingCnt > 0 ? `<span class="status-badge status-update" title="${it.pendingCnt}개 항목 미적용">미확정</span>` : `<span class="status-badge status-o">확정</span>`}</td>
+                            <td>${renderProdBadgeHtml(it.year, it.partNo)}</td>
+                            <td>${renderMoldBadgeHtml(it.partNo)}</td>
+                            <td>${renderAsmBadgeHtml(it.partNo)}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+            }
+        }
+
+        // ==========================================================
+        // 📑 탭 3: 공정사양서 DB (사내 원본 그대로 + 빨간 펄스 배지)
+        // ==========================================================
+        function toggleSpecUnverifiedFilter() {
+            specUnverifiedOnly = !specUnverifiedOnly;
+            renderSpecBody();
+        }
+        function renderSpecShell() {
+            const ws = document.getElementById('workspaceArea');
+            const years = Object.keys(alpsData.processByYear || {}).sort((a, b) => b.localeCompare(a));
+            if (!years.includes(specYear)) specYear = years[0] || '';
+            const items = getUniqueAlpsItems(specYear);
+            if (specItemFilter !== 'ALL' && !items.includes(specItemFilter)) specItemFilter = 'ALL';
+
+            const yearOpts = years.map(y => `<option value="${escAttr(y)}"${specYear === y ? ' selected' : ''}>${escHtml(y)}년도</option>`).join('');
+            const itemBtns = [`<button type="button" class="q-filter${specItemFilter === 'ALL' ? ' active' : ''}" onclick="specItemFilter='ALL'; specUnverifiedOnly=false; renderSpecShell()">전체 보기</button>`]
+                .concat(items.map(w => `<button type="button" class="q-filter${specItemFilter === w ? ' active' : ''}" onclick="specItemFilter='${escAttr(w)}'; renderSpecShell()">${escHtml(w)}</button>`)).join('');
+
+            ws.innerHTML = `
+                <div class="alps-panel">
+                    <div class="alps-filter-bar">
+                        <select class="alps-year-select" onchange="specYear=this.value; specItemFilter='ALL'; specUnverifiedOnly=false; renderSpecShell()">${yearOpts || '<option>데이터 없음</option>'}</select>
+                        <div class="alps-quick-wrap">${itemBtns}</div>
+                        <div class="alps-search-wrap">
+                            <input type="text" class="alps-search-input" id="specSearchInp" value="${escAttr(specQuery)}" placeholder="부품명, ITEM, Part No, 수지 검색..."
+                                oninput="specQuery=this.value; debouncedRun(renderSpecBody)">
+                        </div>
+                    </div>
+                    <div class="${viewMode === 'card' ? 'cards-scroll' : 'alps-table-wrap'}" id="specBodyEl"></div>
+                </div>`;
+            renderSpecBody();
+        }
+        function renderSpecBody() {
+            const box = document.getElementById('specBodyEl');
+            if (!box) return;
+            const db = (alpsData.processByYear || {})[specYear] || {};
+            const parts = Object.keys(db).sort((a, b) => getAlpsVal(db[a], 'Work No.').localeCompare(getAlpsVal(db[b], 'Work No.')));
+
+            let totalUnverifiedCells = 0;
+            const rows = [];
+            for (const partNo of parts) {
+                const p = db[partNo];
+                const pendingCnt = countAlpsPending(partNo, p);
+                totalUnverifiedCells += pendingCnt;
+                if (specUnverifiedOnly && pendingCnt === 0) continue;
+                if (specItemFilter !== 'ALL' && !getAlpsVal(p, 'ITEM').startsWith(specItemFilter)) continue;
+                const searchStr = (partNo + ' ' + SPEC_COLUMNS.map(c => getAlpsVal(p, c)).join(' ')).toLowerCase();
+                if (!matchSearchQuery(searchStr, null, specQuery)) continue;
+                rows.push({ year: specYear, partNo, p, pendingCnt });
+            }
+
+            // 사내 공정사양서 원본과 동일한 상단 중앙 빨간 펄스 배지
+            const ub = document.getElementById('unverified-badge');
+            if (totalUnverifiedCells > 0) {
+                ub.style.display = 'inline-block';
+                ub.textContent = specUnverifiedOnly
+                    ? `미적용 항목만 표시 중 (${totalUnverifiedCells}건) - 클릭 시 전체 보기`
+                    : `수정서 작성 후 적용되지 않은 건이 ${totalUnverifiedCells}건 있습니다. (클릭)`;
+            } else {
+                ub.style.display = 'none';
+            }
+
+            lastSpecRows = rows;
+            document.getElementById('toolbarResultCount').textContent = `총 ${rows.length}건`;
+            if (rows.length === 0) { box.innerHTML = `<div class="empty-state" style="border:none;">조건에 맞는 공정사양서가 없습니다.</div>`; return; }
+
+            if (viewMode === 'card') {
+                box.innerHTML = `<div class="cards-wrap">${rows.map((it, idx) => {
+                    const p = it.p;
+                    return `<div class="m-card" onclick="openAlpsPartDetail(${idx}, 'spec')">
+                        <div class="m-card-top">
+                            <span class="m-no">${escHtml(it.partNo)}</span>
+                            ${it.pendingCnt > 0 ? `<span class="status-badge status-update">미적용 ${it.pendingCnt}</span>` : `<span class="status-badge status-o">확정</span>`}
+                        </div>
+                        <div class="m-model">${escHtml(getAlpsVal(p, 'ITEM'))}</div>
+                        <div class="m-part">${escHtml(getAlpsVal(p, 'Part Name'))}</div>
+                        <div class="m-meta">
+                            ${getAlpsVal(p, 'Molding Machine') ? `<span>사출기 ${escHtml(getAlpsVal(p, 'Molding Machine'))}</span>` : ''}
+                            ${getAlpsVal(p, 'Number of cavity') ? `<span>Cav ${escHtml(getAlpsVal(p, 'Number of cavity'))}</span>` : ''}
+                            ${getAlpsVal(p, 'Cycle Time(S)') ? `<span>C/T ${escHtml(getAlpsVal(p, 'Cycle Time(S)'))}s</span>` : ''}
+                            ${getAlpsVal(p, 'Part supplier') ? `<span>${escHtml(getAlpsVal(p, 'Part supplier'))}</span>` : ''}
+                        </div>
+                        ${getAlpsVal(p, 'Resin 1st') ? `<div class="m-note">Resin: ${escHtml(getAlpsVal(p, 'Resin 1st'))}</div>` : ''}
+                    </div>`;
+                }).join('')}</div>`;
+            } else {
+                const head = '<tr>' + SPEC_COLUMNS.map(c => `<th${c === 'Part No.' ? ' class="col-sticky-0"' : ''}>${escHtml(c)}</th>`).join('') + '</tr>';
+                const body = rows.map((it, idx) => `<tr onclick="openAlpsPartDetail(${idx}, 'spec')">` + SPEC_COLUMNS.map(col => {
+                    const val = (col === 'Part No.') ? it.partNo : getAlpsVal(it.p, col);
+                    const hasHist = it.p[col] && Array.isArray(it.p[col].history) && it.p[col].history.length > 0;
+                    const ev = (col !== 'Part No.') ? evalPartCellReq(it.partNo, col, val) : null;
+                    let cls = (col === 'Part No.') ? 'col-sticky-0' : '', pfx = '';
+                    if (ev) {
+                        if (ev.state === 'pending') { cls += ' req-pending'; pfx = '⚠️ '; }
+                        else if (ev.state === 'approved') cls += ' req-approved';
+                        else if (ev.state === 'forced') cls += ' req-forced';
+                    }
+                    const st = (col === 'Work No.') ? ' style="color:#dc3545;font-weight:bold;"' : ((col === 'Part No.') ? ' style="color:#0056b3;font-weight:bold;"' : '');
+                    return `<td class="${cls.trim()}"${st}>${pfx}${escHtml(val)}${hasHist ? '<span class="hist-dot" title="변경 이력 있음"></span>' : ''}</td>`;
+                }).join('') + '</tr>').join('');
+                box.innerHTML = `<table class="alps-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+            }
+        }
+
+        function openAlpsPartDetail(idx, fromTab) {
+            const it = (fromTab === 'dash') ? lastDashRows[idx] : lastSpecRows[idx];
+            if (!it) return;
+            const p = it.p, partNo = it.partNo, year = it.year, item = getAlpsVal(p, 'ITEM'), partName = getAlpsVal(p, 'Part Name');
+            const reqMap = (alpsData.reqSummary || {})[partNo] || {};
+            document.getElementById('detailTitle').textContent = `[${year}년] ${partNo} · ${item}`;
+            lastDetailText = `${partNo} ${item} ${partName}`.trim();
+
+            let html = `<div class="detail-sec-title">문서 진행 현황</div>`;
+            html += `<div class="detail-row"><div class="detail-k">공정사양서</div><div class="detail-v">${it.pendingCnt > 0 ? `<span class="status-badge status-update">미확정 (${it.pendingCnt}건 미적용)</span>` : `<span class="status-badge status-o">확정</span>`}</div></div>`;
+            html += `<div class="detail-row"><div class="detail-k">제작사양서</div><div class="detail-v">${renderProdBadgeHtml(year, partNo)}</div></div>`;
+            html += `<div class="detail-row"><div class="detail-k">인자서류</div><div class="detail-v">${renderMoldBadgeHtml(partNo)}</div></div>`;
+            html += `<div class="detail-row"><div class="detail-k">조립도</div><div class="detail-v">${renderAsmBadgeHtml(partNo)}</div></div>`;
+
+            const reqKeys = Object.keys(reqMap);
+            if (reqKeys.length > 0) {
+                html += `<div class="detail-sec-title">검토 의뢰서 (${reqKeys.length}건)</div>`;
+                for (const rk of reqKeys) {
+                    const r = reqMap[rk], tg = [r.targetValueSingle, r.target1st ? `1차:${r.targetValue1st}` : '', r.target2nd ? `2차:${r.targetValue2nd}` : ''].filter(Boolean).join(' / ');
+                    html += `<div class="req-box ${r.forceApprove ? 'done' : ''}">
+                        <div style="font-weight:bold;margin-bottom:3px;">[${escHtml(rk)}] ${r.forceApprove ? '<span class="status-badge status-blue">강제승인</span>' : ''} ${tg ? `<span style="color:#0056b3;">목표: ${escHtml(tg)}</span>` : ''}</div>
+                        ${r.content ? `<div><b>요청:</b> ${escHtml(r.content)}</div>` : ''}
+                        ${r.reason ? `<div style="color:#555;margin-top:2px;"><b>사유:</b> ${escHtml(r.reason)}</div>` : ''}
+                        ${r.forceReason ? `<div style="color:#0056b3;margin-top:2px;"><b>승인사유:</b> ${escHtml(r.forceReason)}</div>` : ''}
+                    </div>`;
+                }
+            }
+            html += `<div class="detail-sec-title">공정사양서 항목</div>`;
+            for (const col of SPEC_COLUMNS) {
+                const val = (col === 'Part No.') ? partNo : getAlpsVal(p, col);
+                const hist = (p[col] && Array.isArray(p[col].history)) ? p[col].history : [];
+                if (!val && hist.length === 0) continue;
+                const hHtml = hist.length ? `<div style="margin-top:3px;font-size:11px;color:#666;">${hist.slice(-3).map(h => `• 이전: ${escHtml(h.value ?? '')} (${escHtml(h.date || '')})`).join('<br>')}</div>` : '';
+                html += `<div class="detail-row"><div class="detail-k">${escHtml(col)}</div><div class="detail-v">${escHtml(val || '-')}${hHtml}</div></div>`;
+            }
+            const extra = (fromTab === 'dash') ? `<button class="btn" onclick="closeDetailModal(); specYear='${escAttr(year)}'; specItemFilter='ALL'; specUnverifiedOnly=false; specQuery='${escAttr(partNo)}'; switchMainTab('spec')">공정사양서에서 보기</button>` : '';
+            showDetailModal(html, extra, false);
+        }
+
+        // ==========================================================
+        // ⚙️ 탭 4: 사출기/레진 정보 (사내 원본 그대로 + 3열 상세 팝업)
+        // ==========================================================
+        function getMachFilterCandidates(sObj) {
+            if (!sObj || !sObj.showFilters) return [];
+            if (sObj.filterList && sObj.filterList.trim() !== '') return sObj.filterList.split('|').map(s => s.trim()).filter(Boolean);
+            const idx = (sObj.headers || []).findIndex(h => String(h).includes('회사') || String(h).includes('제조사'));
+            if (idx === -1) return [];
+            const set = new Set();
+            (sObj.rows || []).forEach(r => { const v = String(r[idx] ?? '').trim(); if (v) set.add(v); });
+            return Array.from(set).sort();
+        }
+        function renderMachShell() {
+            const ws = document.getElementById('workspaceArea');
+            const sheets = Object.keys(machineData);
+            if (!sheets.includes(machSheet)) machSheet = sheets[0] || '';
+            const sObj = machineData[machSheet];
+            const filters = getMachFilterCandidates(sObj);
+
+            const sheetOpts = sheets.map(s => `<option value="${escAttr(s)}"${s === machSheet ? ' selected' : ''}>${escHtml(s)}</option>`).join('');
+            const filterBtns = filters.length > 0
+                ? `<button type="button" class="q-filter${machFilters.length === 0 ? ' active' : ''}" onclick="machFilters=[]; machLimit=300; renderMachShell()">전체 보기</button>` +
+                  filters.map(c => `<button type="button" class="q-filter${machFilters.includes(c) ? ' active' : ''}" onclick="toggleMachFilter('${escAttr(c)}')">${escHtml(c)}</button>`).join('')
+                : '';
+
+            ws.innerHTML = `
+                <div class="alps-panel">
+                    <div class="alps-filter-bar">
+                        <select class="alps-year-select" id="machSheetSel" onchange="machSheet=this.value; machFilters=[]; machLimit=300; renderMachShell()">${sheetOpts || '<option>시트 없음</option>'}</select>
+                        <div class="alps-quick-wrap">${filterBtns}</div>
+                        <div class="alps-search-wrap">
+                            <input type="text" class="alps-search-input" id="machSearchInp" value="${escAttr(machQuery)}" placeholder="검색 (띄어쓰기: AND, 쉼표: OR, 예: ALKO >=100)"
+                                oninput="machQuery=this.value; machLimit=300; debouncedRun(renderMachBody)">
+                        </div>
+                    </div>
+                    <div class="${viewMode === 'card' ? 'cards-scroll' : 'alps-table-wrap'}" id="machBodyEl"></div>
+                </div>`;
+            renderMachBody();
+        }
+        function toggleMachFilter(c) {
+            const i = machFilters.indexOf(c);
+            if (i > -1) machFilters.splice(i, 1); else machFilters.push(c);
+            machLimit = 300;
+            renderMachShell();
+        }
+        function renderMachBody() {
+            const box = document.getElementById('machBodyEl');
+            if (!box) return;
+            const sObj = machineData[machSheet];
+            if (!sObj || !Array.isArray(sObj.rows)) { box.innerHTML = `<div class="empty-state" style="border:none;">등록된 데이터가 없습니다.</div>`; return; }
+
+            const headers = sObj.headers || [];
+            const compCol = headers.findIndex(h => String(h).includes('회사') || String(h).includes('제조사'));
+            const tonCol = headers.findIndex(h => String(h).includes('형체력') || String(h).includes('Ton'));
+            const matched = [];
+            for (const row of sObj.rows) {
+                if (!Array.isArray(row)) continue;
+                if (machFilters.length > 0 && compCol !== -1) {
+                    const cv = String(row[compCol] ?? '').trim();
+                    if (!machFilters.some(f => cv.includes(f))) continue;
+                }
+                let tonNum = null;
+                if (tonCol !== -1) {
+                    const m = String(row[tonCol] ?? '').replace(/,/g, '').match(/\d+(?:\.\d+)?/);
+                    if (m) tonNum = parseFloat(m[0]);
+                }
+                if (!matchSearchQuery(row.map(v => String(v ?? '')).join(' ').toLowerCase(), tonNum, machQuery)) continue;
+                matched.push({ row, headers });
+            }
+            lastMachRows = matched;
+            document.getElementById('toolbarResultCount').textContent = `총 ${matched.length.toLocaleString()}건`;
+            if (matched.length === 0) { box.innerHTML = `<div class="empty-state" style="border:none;">검색 결과가 없습니다.</div>`; return; }
+
+            const slice = matched.slice(0, machLimit);
+            const moreBtn = (matched.length > machLimit)
+                ? `<div class="load-more-wrap"><button class="btn btn-blue" onclick="machLimit+=300; renderMachBody()">➕ 더 보기 (${slice.length} / ${matched.length}건)</button></div>` : '';
+
+            if (viewMode === 'card') {
+                const isM = machSheet === '성형기List';
+                box.innerHTML = `<div class="cards-wrap">${slice.map((it, idx) => {
+                    const r = it.row, h = it.headers;
+                    if (isM) {
+                        return `<div class="m-card" onclick="openMachDetail(${idx})">
+                            <div class="m-card-top"><span class="m-no">${escHtml(r[5] || '')} ${r[6] ? escHtml(r[6]) + 'T' : ''}</span><span class="m-sheet-tag">${escHtml(r[3] || '')} · ${escHtml(r[4] || '')}</span></div>
+                            <div class="m-model">${escHtml(r[7] || '-')}</div>
+                            <div class="m-meta">
+                                ${r[8] ? `<span>${escHtml(r[8])}</span>` : ''}
+                                ${(r[20] || r[21]) ? `<span>타이바 ${escHtml(r[20])}×${escHtml(r[21])}</span>` : ''}
+                                ${(r[26] || r[27]) ? `<span>금형두께 ${escHtml(r[26])}~${escHtml(r[27])}</span>` : ''}
+                            </div>
+                        </div>`;
+                    }
+                    return `<div class="m-card" onclick="openMachDetail(${idx})">
+                        <div class="m-card-top"><span class="m-no">${escHtml(r[0] || '-')}</span><span class="m-sheet-tag">${escHtml(machSheet)}</span></div>
+                        ${r[1] ? `<div class="m-part">${escHtml(r[1])}</div>` : ''}
+                        <div class="m-meta">${h.slice(2, 7).map((cn, k) => r[k + 2] ? `<span><b>${escHtml(cn)}:</b> ${escHtml(r[k + 2])}</span>` : '').filter(Boolean).join('')}</div>
+                    </div>`;
+                }).join('')}</div>${moreBtn}`;
+            } else {
+                const head = '<tr>' + headers.map((h, ci) => `<th${ci === 0 ? ' class="col-sticky-0"' : ''}>${escHtml(h || '')}</th>`).join('') + '</tr>';
+                const body = slice.map((it, idx) => `<tr onclick="openMachDetail(${idx})">` + headers.map((_, ci) =>
+                    `<td${ci === 0 ? ' class="col-sticky-0"' : ''}>${escHtml(it.row[ci] ?? '')}</td>`
+                ).join('') + '</tr>').join('');
+                box.innerHTML = `<table class="alps-table"><thead>${head}</thead><tbody>${body}</tbody></table>${moreBtn}`;
+            }
+        }
+        function openMachDetail(idx) {
+            const it = lastMachRows[idx];
+            if (!it) return;
+            const titleTxt = (machSheet === '성형기List')
+                ? `[사출기 제원] ${it.row[3] || ''} · ${it.row[5] || ''} ${it.row[6] ? it.row[6] + 'T' : ''} (${it.row[7] || ''})`
+                : `[${machSheet}] ${it.row[0] || ''} ${it.row[1] || ''}`;
+            document.getElementById('detailTitle').textContent = titleTxt.trim();
+            lastDetailText = titleTxt.trim();
+            // 사내 사출기/레진정보 원본과 동일한 3열 그리드 상세 팝업
+            const gridHtml = `<div class="mach-detail-grid">` + it.headers.map((h, c) => {
+                const v = String(it.row[c] ?? '').trim();
+                return `<div class="mach-grid-item"><div class="mach-grid-k">${escHtml(h || `열${c + 1}`)}</div><div class="mach-grid-v">${escHtml(v || '-')}</div></div>`;
+            }).join('') + `</div>`;
+            showDetailModal(gridHtml, '', true);
+        }
+
+        // ==========================================
+        // 🪟 공통 상세 모달
+        // ==========================================
+        function showDetailModal(bodyHtml, extraFooterBtnHtml = '', wide = false) {
+            document.getElementById('detailModalBox').classList.toggle('wide-modal', !!wide);
+            document.getElementById('detailBody').innerHTML = bodyHtml;
+            document.getElementById('detailFooter').innerHTML = `
+                ${extraFooterBtnHtml}
+                <button class="btn" onclick="copyDetailSummary()">📋 주요 내용 복사</button>
+                <button class="btn btn-blue" onclick="closeDetailModal()">닫기</button>`;
+            document.getElementById('detailModal').style.display = 'flex';
+        }
+        function closeDetailModal() { document.getElementById('detailModal').style.display = 'none'; }
+        function copyDetailSummary() {
+            if (!lastDetailText) return;
+            navigator.clipboard?.writeText(lastDetailText).then(() => showToast('📋 복사되었습니다: ' + lastDetailText)).catch(() => {});
+        }
+        window.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetailModal(); });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            try {
+                const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+                if (saved && saved.pw && saved.exp && Date.now() < saved.exp) { handleLogin(saved.pw); return; }
+            } catch (e) { }
+            document.getElementById('loginPw').focus();
+        });
+    </script>
+</body>
+</html>
