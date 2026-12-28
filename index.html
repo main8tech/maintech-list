@@ -395,17 +395,91 @@
         }
         #toast.show { opacity: 1; }
 
-        /* 모바일 반응형 */
+        /* 모바일 반응형 (PC >900px는 사내 원본 그대로 100% 유지, 모바일 <=900px는 첫 화면부터 목록이 바로 보이도록 최적화) */
+        .mob-only { display: none; }
+        .mob-filter-drawer { display: contents; }
+        .alps-mob-top { display: contents; }
+
         @media (max-width: 900px) {
-            #appScreen { padding: 8px; }
-            .alps-header-top { display: flex; flex-wrap: wrap; justify-content: space-between; padding: 8px 12px; }
-            .alps-toolbar { padding: 6px 10px; }
-            .alps-page-title { font-size: 16px; }
-            .sidebar { display: none; }
-            .mobile-list-bar { display: flex; }
-            .list-layout { padding: 8px; }
-            .alps-search-input { width: 100%; }
+            html, body { height: auto !important; overflow-x: hidden; overflow-y: auto !important; }
+            #appScreen { height: auto !important; min-height: 100vh; padding: 6px 8px 24px; overflow: visible !important; }
+            .workspace, .list-layout, .list-content, .alps-panel, .cards-scroll {
+                height: auto !important; overflow: visible !important;
+            }
+            .list-layout { padding: 8px; gap: 0; border-radius: 8px; }
+            .list-table-wrap.is-card-mode, .alps-table-wrap.is-card-mode {
+                overflow: visible !important; border: none !important; background: transparent !important; box-shadow: none !important;
+            }
+            .list-table-wrap:not(.is-card-mode), .alps-table-wrap:not(.is-card-mode) {
+                max-height: 70vh; overflow: auto; -webkit-overflow-scrolling: touch;
+            }
+
+            /* 슬림 2단 헤더 (모바일 세로 공간 최소화) */
+            .alps-header { margin-bottom: 8px; border-radius: 8px; }
+            .alps-header-top { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; padding: 6px 10px; min-height: 40px; gap: 6px; }
+            .alps-brand { gap: 6px; }
+            .alps-brand-logo { height: 22px; }
+            .alps-brand-divider { height: 15px; }
+            .alps-page-title { font-size: 14.5px; }
+            .alps-header-center { display: none; }
+            .alps-user-pill { display: none; }
+            .alps-logout-btn { padding: 4px 8px; font-size: 11px; }
+            .alps-toolbar { padding: 5px 8px; gap: 6px; min-height: auto; flex-wrap: nowrap; }
+            .alps-nav-tabs { flex: 1; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px; }
+            .alps-nav-tabs::-webkit-scrollbar { display: none; }
+            .alps-nav-tab { height: 28px; padding: 0 10px; font-size: 12px; flex-shrink: 0; }
+            .alps-toolbar-right { gap: 4px; flex-shrink: 0; }
+            .alps-tool-btn { height: 28px; padding: 0 8px; font-size: 11.5px; }
+            #btnPrintTop, #toolbarResultCount { display: none !important; }
+
+            /* 통합 제작리스트 모바일: 2줄(연도·시트·필터토글 + 검색창)만 기본 노출, 상세 필터는 접이식 */
+            .sidebar { display: none !important; }
+            .mob-only { display: inline-flex; }
+            .mobile-list-bar { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; flex-wrap: nowrap; }
+            .mobile-list-bar select { height: 32px; font-size: 12.5px; padding: 0 6px; min-width: 0; flex: 1; }
+            .mob-filter-btn {
+                height: 32px; padding: 0 10px; border: 1px solid #0056b3; border-radius: 5px;
+                background: #eef6ff; color: #0056b3; font-size: 12px; font-weight: bold;
+                cursor: pointer; white-space: nowrap; flex-shrink: 0; font-family: inherit;
+            }
+            .mob-filter-btn.open { background: #0056b3; color: #fff; }
+            .search-bar { gap: 5px; margin-bottom: 6px; flex-wrap: nowrap; }
+            .search-bar .radio-group { display: none; }
+            .search-bar input[type="text"] { min-width: 0; padding: 7px 9px; font-size: 13px; }
+            .search-bar .btn { padding: 6px 9px; font-size: 12px; }
+
+            .mob-filter-drawer {
+                display: none;
+                background: #f8fafc; border: 1px solid #dbe2ea; border-radius: 6px;
+                padding: 8px; margin-bottom: 8px; flex-direction: column; gap: 7px;
+            }
+            .mob-filter-drawer.open { display: flex; }
+            .mob-filter-drawer .radio-group { display: inline-flex; flex-wrap: wrap; gap: 8px; font-size: 12px; padding: 4px 8px; }
+            .mob-filter-drawer .filter-row { margin-bottom: 0; }
+            .mob-count-strip {
+                display: flex; justify-content: space-between; align-items: center;
+                font-size: 12px; color: #475569; font-weight: bold; margin-bottom: 6px; padding: 0 2px;
+            }
+
+            /* ALPS 3개 탭 모바일: 1줄(선택+검색) + 1줄 가로 스와이프 필터 */
+            .alps-filter-bar { gap: 6px; margin-bottom: 7px; padding: 0; flex-direction: column; align-items: stretch; }
+            .alps-mob-top { display: flex; gap: 6px; align-items: center; width: 100%; order: 1; }
+            .alps-quick-wrap { order: 2; }
+            .alps-year-select { min-width: 102px; max-width: 140px; height: 32px; font-size: 12.5px; flex-shrink: 0; }
+            .alps-search-wrap { flex: 1; min-width: 0; }
+            .alps-search-input { width: 100%; height: 32px; font-size: 13px; }
+            .alps-quick-wrap {
+                flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
+                padding-bottom: 2px; scrollbar-width: none;
+            }
+            .alps-quick-wrap::-webkit-scrollbar { display: none; }
+            .alps-quick-wrap .q-filter { flex-shrink: 0; padding: 4px 10px; font-size: 11.5px; }
+
+            .cards-wrap { grid-template-columns: 1fr; gap: 8px; }
+            .m-card { padding: 11px 12px; }
             .mach-detail-grid { grid-template-columns: repeat(2, 1fr); }
+            .scroll-fab-wrap { right: 12px; bottom: 14px; }
+            .scroll-fab { width: 34px; height: 34px; font-size: 14px; }
         }
         @media (max-width: 560px) {
             .mach-detail-grid { grid-template-columns: 1fr; }
@@ -476,7 +550,7 @@
                     <span id="toolbarResultCount" style="font-size:12px; font-weight:bold; color:#475569; margin-right:4px;"></span>
                     <button type="button" class="alps-tool-btn" id="viewModeToggleBtn" onclick="toggleViewMode()">📱 카드 보기</button>
                     <button type="button" class="alps-tool-btn" onclick="reloadEncryptedData()">🔄 새로고침</button>
-                    <button type="button" class="alps-tool-btn" onclick="window.print()">🖨️ 인쇄</button>
+                    <button type="button" class="alps-tool-btn" id="btnPrintTop" onclick="window.print()">🖨️ 인쇄</button>
                 </div>
             </div>
         </header>
@@ -544,6 +618,7 @@
         let listQuery = '';
         let listLimit = 300;
         let lastListFlatRows = [];
+        let mobFilterDrawerOpen = false;
 
         // 탭 2 (ALPS 대시보드) 상태
         let dashYear = '';
@@ -785,6 +860,10 @@
         }
         function debouncedRun(fn) { clearTimeout(searchTimer); searchTimer = setTimeout(fn, 150); }
         function scrollActiveTable(dir) {
+            if (window.innerWidth <= 900 && viewMode === 'card') {
+                window.scrollTo({ top: dir === 'top' ? 0 : document.documentElement.scrollHeight, behavior: 'smooth' });
+                return;
+            }
             const el = document.querySelector('.list-table-wrap, .alps-table-wrap, .cards-scroll');
             if (!el) return;
             el.scrollTo({ top: dir === 'top' ? 0 : el.scrollHeight, behavior: 'smooth' });
@@ -842,10 +921,52 @@
             return Math.round((d - t) / 86400000);
         }
 
+        function getMobActiveFilterCount() {
+            let c = listActiveClients.length;
+            if (listProgress !== 'all') c++;
+            if (listScope === 'global') c++;
+            if (listRedOnly) c++;
+            return c;
+        }
+        function toggleMobFilterDrawer() {
+            mobFilterDrawerOpen = !mobFilterDrawerOpen;
+            const dr = document.getElementById('mobFilterDrawer');
+            const btn = document.getElementById('mobFilterToggleBtn');
+            if (dr) dr.classList.toggle('open', mobFilterDrawerOpen);
+            if (btn) {
+                btn.classList.toggle('open', mobFilterDrawerOpen);
+                const cnt = getMobActiveFilterCount();
+                btn.textContent = `⚙️ 필터${cnt ? `(${cnt})` : ''} ${mobFilterDrawerOpen ? '▴' : '▾'}`;
+            }
+        }
+        function mobileSelectYearOrSheet() {
+            const y = document.getElementById('mobYearSel')?.value || '';
+            const cat = document.getElementById('mobCatSel')?.value || 'ALL';
+            listCheckedKeys.clear();
+            const years = (y === 'ALL') ? Object.keys(savedData).sort((a, b) => b.localeCompare(a)) : [y];
+            for (const yr of years) {
+                for (const s of sortSheets(Object.keys(savedData[yr] || {}))) {
+                    if (cat === 'ALL' || getSheetCatKey(s) === cat) listCheckedKeys.add(`${yr}||${s}`);
+                }
+            }
+            renderListSidebar(); renderListQuickFilters(); renderListBody();
+        }
+
         function renderListShell() {
             const ws = document.getElementById('workspaceArea');
             const years = Object.keys(savedData).sort((a, b) => b.localeCompare(a));
-            const mobYearOpts = years.map(y => `<option value="${escAttr(y)}">${escHtml(y)}년</option>`).join('');
+            const checkedArr = Array.from(listCheckedKeys);
+            const selYears = Array.from(new Set(checkedArr.map(k => k.split('||')[0])));
+            const selCats = Array.from(new Set(checkedArr.map(k => getSheetCatKey(k.split('||')[1] || ''))));
+            const curMobYear = (selYears.length === 1) ? selYears[0] : (selYears.length > 2 ? 'ALL' : (selYears[0] || years[0] || ''));
+            const curMobCat = (selCats.length === 1) ? selCats[0] : 'ALL';
+
+            const mobYearOpts = `<option value="ALL"${curMobYear === 'ALL' ? ' selected' : ''}>전체 연도</option>` +
+                years.map(y => `<option value="${escAttr(y)}"${curMobYear === y ? ' selected' : ''}>${escHtml(y)}년</option>`).join('');
+            const mobCatOpts = [
+                ['신작', '신작금형'], ['수정', '수정금형'], ['cnc', 'CNC지그'], ['트리밍', '트리밍지그'], ['현장', '현장금형'], ['ALL', '전체 시트']
+            ].map(([v, l]) => `<option value="${v}"${curMobCat === v ? ' selected' : ''}>${l}</option>`).join('');
+            const fCnt = getMobActiveFilterCount();
 
             ws.innerHTML = `
                 <div class="list-layout">
@@ -864,11 +985,9 @@
                     </div>
                     <div class="list-content">
                         <div class="mobile-list-bar">
-                            <select class="alps-year-select" id="mobYearSel" onchange="mobileSelectYear(this.value)">${mobYearOpts}</select>
-                            <button class="btn" style="font-size:12px;" onclick="listCheckByType('신작')">신작</button>
-                            <button class="btn" style="font-size:12px;" onclick="listCheckByType('수정')">수정</button>
-                            <button class="btn" style="font-size:12px;" onclick="listCheckByType('cnc')">CNC</button>
-                            <button class="btn" style="font-size:12px;" onclick="listCheckByType('트리밍')">트리밍</button>
+                            <select class="alps-year-select" id="mobYearSel" onchange="mobileSelectYearOrSheet()">${mobYearOpts}</select>
+                            <select class="alps-year-select" id="mobCatSel" onchange="mobileSelectYearOrSheet()">${mobCatOpts}</select>
+                            <button type="button" class="mob-filter-btn${mobFilterDrawerOpen ? ' open' : ''}" id="mobFilterToggleBtn" onclick="toggleMobFilterDrawer()">⚙️ 필터${fCnt ? `(${fCnt})` : ''} ${mobFilterDrawerOpen ? '▴' : '▾'}</button>
                         </div>
                         <div class="search-bar">
                             <div class="radio-group">
@@ -880,13 +999,27 @@
                                 <label style="color:#0056b3; font-weight:bold;"><input type="radio" name="extScope" value="single" ${listScope === 'single' ? 'checked' : ''} onchange="listScope='single'; renderListBody()"> 📄 단일 검색</label>
                                 <label style="color:#856404; font-weight:bold;"><input type="radio" name="extScope" value="global" ${listScope === 'global' ? 'checked' : ''} onchange="listScope='global'; renderListBody()"> 🌐 통합 검색</label>
                             </div>
-                            <input type="text" id="listSearchInp" value="${escAttr(listQuery)}" placeholder="🔍 검색 (예: >3000 삼성 KEY, 알프스) | 띄어쓰기: AND | 쉼표: OR"
+                            <input type="text" id="listSearchInp" value="${escAttr(listQuery)}" placeholder="🔍 검색 (예: >3000 알프스, 띄어쓰기 AND)"
                                 oninput="listQuery=this.value; listLimit=300; debouncedRun(renderListBody)">
                             <button class="btn" onclick="resetListFilters()">🔄 초기화</button>
                         </div>
-                        <div class="filter-row" id="clientFiltersEl"></div>
-                        <div class="filter-row" id="quickFiltersEl"></div>
-                        <div class="list-table-wrap" id="listBodyEl"></div>
+                        <div class="mob-filter-drawer${mobFilterDrawerOpen ? ' open' : ''}" id="mobFilterDrawer">
+                            <div class="mob-only" style="flex-wrap:wrap; gap:6px;">
+                                <div class="radio-group">
+                                    <label><input type="radio" name="extProgM" value="all" ${listProgress === 'all' ? 'checked' : ''} onchange="listProgress='all'; renderListShell()"> 전체</label>
+                                    <label><input type="radio" name="extProgM" value="progress" ${listProgress === 'progress' ? 'checked' : ''} onchange="listProgress='progress'; renderListShell()"> 진행중</label>
+                                    <label><input type="radio" name="extProgM" value="waiting" ${listProgress === 'waiting' ? 'checked' : ''} onchange="listProgress='waiting'; renderListShell()"> 제작대기</label>
+                                </div>
+                                <div class="radio-group" style="background:#e8f4f8; border-color:#b8daff;">
+                                    <label style="color:#0056b3;font-weight:bold;"><input type="radio" name="extScopeM" value="single" ${listScope === 'single' ? 'checked' : ''} onchange="listScope='single'; renderListShell()"> 단일</label>
+                                    <label style="color:#856404;font-weight:bold;"><input type="radio" name="extScopeM" value="global" ${listScope === 'global' ? 'checked' : ''} onchange="listScope='global'; renderListShell()"> 통합검색</label>
+                                </div>
+                            </div>
+                            <div class="filter-row" id="clientFiltersEl"></div>
+                            <div class="filter-row" id="quickFiltersEl"></div>
+                        </div>
+                        <div class="mob-only mob-count-strip" id="mobListCountStrip"><span></span><span style="font-weight:normal;color:#64748b;">항목 탭하여 상세 보기</span></div>
+                        <div class="list-table-wrap${viewMode === 'card' ? ' is-card-mode' : ''}" id="listBodyEl"></div>
                     </div>
                 </div>`;
 
@@ -970,10 +1103,16 @@
             el.innerHTML = `<span style="font-size:12px; font-weight:bold; color:#fd7e14; margin-right:2px;">🏢 양산처:</span>` +
                 DEFAULT_CLIENTS.map(c => `<button type="button" class="q-filter q-client${listActiveClients.includes(c) ? ' active' : ''}" onclick="toggleListClient('${escAttr(c)}')">${escHtml(c)}</button>`).join('');
         }
+        function updateMobFilterBtnLabel() {
+            const btn = document.getElementById('mobFilterToggleBtn');
+            if (!btn) return;
+            const cnt = getMobActiveFilterCount();
+            btn.textContent = `⚙️ 필터${cnt ? `(${cnt})` : ''} ${mobFilterDrawerOpen ? '▴' : '▾'}`;
+        }
         function toggleListClient(c) {
             const idx = listActiveClients.indexOf(c);
             if (idx > -1) listActiveClients.splice(idx, 1); else listActiveClients.push(c);
-            renderListClientFilters(); renderListBody();
+            renderListClientFilters(); updateMobFilterBtnLabel(); renderListBody();
         }
         function renderListQuickFilters() {
             const el = document.getElementById('quickFiltersEl');
@@ -1060,6 +1199,9 @@
             }
 
             document.getElementById('toolbarResultCount').textContent = `총 ${totalMatched.toLocaleString()}건`;
+            const mobStrip = document.getElementById('mobListCountStrip');
+            if (mobStrip && mobStrip.firstElementChild) mobStrip.firstElementChild.textContent = `📋 총 ${totalMatched.toLocaleString()}건`;
+            updateMobFilterBtnLabel();
             if (totalMatched === 0) {
                 wrap.innerHTML = `<div class="empty-state" style="border:none;">🔍 조건에 맞는 제작리스트 항목이 없습니다. (좌측 목록에서 연도/시트를 선택하거나 검색어를 확인해 주세요)</div>`;
                 return;
@@ -1311,12 +1453,14 @@
             ws.innerHTML = `
                 <div class="alps-panel">
                     <div class="alps-filter-bar">
-                        <select class="alps-year-select" onchange="dashYear=this.value; dashItemFilter='ALL'; renderDashShell()">${yearOpts || '<option>데이터 없음</option>'}</select>
-                        <div class="alps-quick-wrap">${itemBtns}</div>
-                        <div class="alps-search-wrap">
-                            <input type="text" class="alps-search-input" id="dashSearchInp" value="${escAttr(dashQuery)}" placeholder="부품명, ITEM, Part No 검색..."
-                                oninput="dashQuery=this.value; debouncedRun(renderDashBody)">
+                        <div class="alps-mob-top">
+                            <select class="alps-year-select" onchange="dashYear=this.value; dashItemFilter='ALL'; renderDashShell()">${yearOpts || '<option>데이터 없음</option>'}</select>
+                            <div class="alps-search-wrap">
+                                <input type="text" class="alps-search-input" id="dashSearchInp" value="${escAttr(dashQuery)}" placeholder="부품명, ITEM, Part No 검색..."
+                                    oninput="dashQuery=this.value; debouncedRun(renderDashBody)">
+                            </div>
                         </div>
+                        <div class="alps-quick-wrap">${itemBtns}</div>
                     </div>
                     <div class="${viewMode === 'card' ? 'cards-scroll' : 'alps-table-wrap'}" id="dashBodyEl"></div>
                 </div>`;
@@ -1401,12 +1545,14 @@
             ws.innerHTML = `
                 <div class="alps-panel">
                     <div class="alps-filter-bar">
-                        <select class="alps-year-select" onchange="specYear=this.value; specItemFilter='ALL'; specUnverifiedOnly=false; renderSpecShell()">${yearOpts || '<option>데이터 없음</option>'}</select>
-                        <div class="alps-quick-wrap">${itemBtns}</div>
-                        <div class="alps-search-wrap">
-                            <input type="text" class="alps-search-input" id="specSearchInp" value="${escAttr(specQuery)}" placeholder="부품명, ITEM, Part No, 수지 검색..."
-                                oninput="specQuery=this.value; debouncedRun(renderSpecBody)">
+                        <div class="alps-mob-top">
+                            <select class="alps-year-select" onchange="specYear=this.value; specItemFilter='ALL'; specUnverifiedOnly=false; renderSpecShell()">${yearOpts || '<option>데이터 없음</option>'}</select>
+                            <div class="alps-search-wrap">
+                                <input type="text" class="alps-search-input" id="specSearchInp" value="${escAttr(specQuery)}" placeholder="부품명, ITEM, Part No, 수지 검색..."
+                                    oninput="specQuery=this.value; debouncedRun(renderSpecBody)">
+                            </div>
                         </div>
+                        <div class="alps-quick-wrap">${itemBtns}</div>
                     </div>
                     <div class="${viewMode === 'card' ? 'cards-scroll' : 'alps-table-wrap'}" id="specBodyEl"></div>
                 </div>`;
@@ -1551,12 +1697,14 @@
             ws.innerHTML = `
                 <div class="alps-panel">
                     <div class="alps-filter-bar">
-                        <select class="alps-year-select" id="machSheetSel" onchange="machSheet=this.value; machFilters=[]; machLimit=300; renderMachShell()">${sheetOpts || '<option>시트 없음</option>'}</select>
-                        <div class="alps-quick-wrap">${filterBtns}</div>
-                        <div class="alps-search-wrap">
-                            <input type="text" class="alps-search-input" id="machSearchInp" value="${escAttr(machQuery)}" placeholder="검색 (띄어쓰기: AND, 쉼표: OR, 예: ALKO >=100)"
-                                oninput="machQuery=this.value; machLimit=300; debouncedRun(renderMachBody)">
+                        <div class="alps-mob-top">
+                            <select class="alps-year-select" id="machSheetSel" onchange="machSheet=this.value; machFilters=[]; machLimit=300; renderMachShell()">${sheetOpts || '<option>시트 없음</option>'}</select>
+                            <div class="alps-search-wrap">
+                                <input type="text" class="alps-search-input" id="machSearchInp" value="${escAttr(machQuery)}" placeholder="검색 (예: ALKO >=100)"
+                                    oninput="machQuery=this.value; machLimit=300; debouncedRun(renderMachBody)">
+                            </div>
                         </div>
+                        <div class="alps-quick-wrap">${filterBtns}</div>
                     </div>
                     <div class="${viewMode === 'card' ? 'cards-scroll' : 'alps-table-wrap'}" id="machBodyEl"></div>
                 </div>`;
