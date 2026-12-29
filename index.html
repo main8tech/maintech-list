@@ -127,6 +127,9 @@
             padding: 7px 18px; background: #f8fafc; border-top: 1px solid #e2e8f0;
             flex-wrap: wrap; min-height: 44px;
         }
+        .nav-row-wrap {
+            display: inline-flex; align-items: center; gap: 6px;
+        }
         .alps-nav-tabs {
             display: inline-flex; align-items: center; gap: 4px;
             background: #e9eef5; padding: 3px; border-radius: 8px; border: 1px solid #dbe2ea; flex-wrap: wrap;
@@ -139,6 +142,16 @@
         }
         .alps-nav-tab:hover { background: #ffffff; color: #0056b3; box-shadow: 0 1px 3px rgba(15,35,66,0.1); }
         .alps-nav-tab.active { background: #0056b3; color: #ffffff; box-shadow: 0 2px 5px rgba(0,86,179,0.28); }
+        /* 아침회의 전체화면 정사각 아이콘 버튼 */
+        .fs-icon-btn {
+            width: 34px; height: 34px; padding: 0; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            border: 1.5px solid #0056b3; border-radius: 7px;
+            background: #eff6ff; color: #0056b3; cursor: pointer;
+            transition: all 0.15s ease; box-shadow: 0 1px 3px rgba(0,86,179,0.12);
+        }
+        .fs-icon-btn:hover { background: #0056b3; color: #ffffff; box-shadow: 0 2px 6px rgba(0,86,179,0.28); }
+        .fs-icon-btn svg { display: block; }
         .alps-toolbar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
         .alps-tool-btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -289,11 +302,142 @@
         }
         /* PC 넓은 화면에서도 사이드바 접기 지원 */
         .list-layout.sidebar-collapsed .sidebar { display: none !important; }
-        .list-layout.sidebar-collapsed .mobile-list-bar { display: flex !important; }
-        .list-layout.sidebar-collapsed .mob-filter-drawer { display: none; background: #f8fafc; border: 1px solid #dbe2ea; border-radius: 6px; padding: 8px; margin-bottom: 8px; flex-direction: column; gap: 7px; }
-        .list-layout.sidebar-collapsed .mob-filter-drawer.open { display: flex; }
-        .list-layout.sidebar-collapsed .search-bar .radio-group { display: none; }
-        .list-layout.sidebar-collapsed .mob-only { display: inline-flex; }
+
+        /* ================= 🔍 전 탭 통일 1줄 검색 + 접이식 필터 ================= */
+        .unified-panel {
+            flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
+            background: #ffffff; border: 1px solid #dbe2ea; border-radius: 8px; padding: 10px;
+        }
+        .unified-search-bar {
+            display: flex; align-items: center; gap: 7px; margin-bottom: 8px; flex-shrink: 0; width: 100%;
+        }
+        .unified-search-input {
+            flex: 1; min-width: 0; height: 34px; padding: 0 12px;
+            border: 1px solid #cbd5e1; border-radius: 6px; font-size: 13px;
+            background: #ffffff; outline: none; font-family: inherit;
+        }
+        .unified-search-input:focus { border-color: #0056b3; box-shadow: 0 0 0 2px rgba(0,86,179,0.12); }
+        .unified-filter-btn {
+            height: 34px; padding: 0 12px; border: 1px solid #0056b3; border-radius: 6px;
+            background: #eff6ff; color: #0056b3; font-size: 12.5px; font-weight: 700;
+            cursor: pointer; white-space: nowrap; flex-shrink: 0; font-family: inherit;
+            display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+            transition: all 0.15s ease;
+        }
+        .unified-filter-btn:hover { background: #dbeafe; }
+        .unified-filter-btn.open { background: #0056b3; color: #ffffff; }
+        .unified-filter-drawer {
+            display: none; flex-direction: column; gap: 8px; flex-shrink: 0;
+            background: #f8fafc; border: 1px solid #dbe2ea; border-radius: 7px;
+            padding: 10px 12px; margin-bottom: 8px;
+            max-height: 44vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+        }
+        .unified-filter-drawer.open { display: flex; }
+        .drawer-select-row {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+        }
+        .drawer-field {
+            display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #334155;
+        }
+        .drawer-field select {
+            height: 30px; min-width: 110px; padding: 0 8px;
+            border: 1px solid #0056b3; border-radius: 5px; background: #fff;
+            color: #0056b3; font-size: 12.5px; font-weight: 700; font-family: inherit; outline: none;
+        }
+        .drawer-chip-row {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+        }
+        .drawer-row-label {
+            font-size: 12px; font-weight: 800; color: #475569; margin-right: 2px; white-space: nowrap;
+        }
+
+        /* ================= 📺 아침회의 전용 전체화면 오버레이 ================= */
+        #meetingOverlay {
+            display: none; position: fixed; inset: 0; z-index: 1500;
+            background: #ffffff; flex-direction: column; overflow: hidden;
+            --meeting-scale: 1;
+        }
+        #meetingOverlay.active { display: flex; }
+        .meeting-bar {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 5px 12px; background: #0f3d7a; color: #ffffff; flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(15,35,66,0.2); flex-wrap: wrap; min-height: 40px;
+        }
+        .meeting-bar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .meeting-title { font-size: 14px; font-weight: 800; letter-spacing: -0.3px; white-space: nowrap; }
+        .meeting-cnt {
+            padding: 2px 9px; border-radius: 12px; background: rgba(255,255,255,0.18);
+            font-size: 12px; font-weight: 700; white-space: nowrap;
+        }
+        .meeting-chips { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        .meeting-chip {
+            height: 25px; padding: 0 9px; border-radius: 13px; border: 1px solid rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.1); color: #e2e8f0; font-size: 11.5px; font-weight: 700;
+            cursor: pointer; font-family: inherit; white-space: nowrap;
+        }
+        .meeting-chip:hover { background: rgba(255,255,255,0.22); color: #fff; }
+        .meeting-chip.active { background: #ffffff; color: #0f3d7a; border-color: #ffffff; }
+        .meeting-bar-right { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: nowrap; }
+        .meeting-search {
+            height: 27px; width: 170px; max-width: 40vw; padding: 0 9px;
+            border: 1px solid rgba(255,255,255,0.35); border-radius: 5px;
+            background: rgba(255,255,255,0.14); color: #ffffff; font-size: 12px; outline: none; font-family: inherit;
+        }
+        .meeting-search::placeholder { color: #cbd5e1; }
+        .meeting-search:focus { background: #ffffff; color: #0f172a; }
+        .meeting-mini-btn {
+            height: 27px; padding: 0 8px; border-radius: 5px; border: 1px solid rgba(255,255,255,0.35);
+            background: rgba(255,255,255,0.14); color: #ffffff; font-size: 11.5px; font-weight: 700;
+            cursor: pointer; font-family: inherit; white-space: nowrap;
+        }
+        .meeting-mini-btn:hover { background: rgba(255,255,255,0.28); }
+        .meeting-exit-btn {
+            width: 30px; height: 30px; padding: 0; flex-shrink: 0;
+            display: inline-flex; align-items: center; justify-content: center;
+            border: 1.5px solid rgba(255,255,255,0.75); border-radius: 6px;
+            background: rgba(255,255,255,0.16); color: #ffffff; cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .meeting-exit-btn:hover { background: #ffffff; color: #0f3d7a; }
+        .meeting-table-wrap {
+            flex: 1; min-height: 0; overflow: auto; background: #ffffff; -webkit-overflow-scrolling: touch;
+        }
+        table.meeting-table {
+            border-collapse: separate; border-spacing: 0; width: 100%;
+            font-size: calc(13px * var(--meeting-scale)); margin: 0;
+        }
+        table.meeting-table thead th {
+            position: sticky; top: 0; z-index: 20;
+            background: #1e40af; color: #ffffff; font-weight: 800; text-align: center;
+            padding: 8px 8px; border-bottom: 2px solid #1e3a8a; border-right: 1px solid #3b63c4;
+            white-space: nowrap;
+        }
+        table.meeting-table tbody td {
+            padding: 7px 8px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;
+            vertical-align: middle; color: #0f172a; line-height: 1.35;
+        }
+        table.meeting-table tbody tr { cursor: pointer; }
+        table.meeting-table tbody tr:nth-child(odd) td { background: #ffffff; }
+        table.meeting-table tbody tr:nth-child(even) td { background: #f8fafc; }
+        table.meeting-table tbody tr:hover td { background: #e0f2fe !important; }
+        table.meeting-table .m-col-fix { position: sticky; z-index: 5; }
+        table.meeting-table thead th.m-col-fix { z-index: 25; }
+        table.meeting-table .m-col-fix-last { border-right: 2px solid #94a3b8 !important; box-shadow: 2px 0 4px rgba(15,23,42,0.08); }
+        table.meeting-table .m-wrap-cell { white-space: normal; word-break: break-word; min-width: 110px; max-width: 240px; text-align: left; }
+        table.meeting-table .m-part-cell { white-space: normal; word-break: break-word; min-width: 170px; max-width: 270px; font-weight: 700; text-align: left; }
+        table.meeting-table .m-staff-cell { white-space: normal; min-width: 155px; max-width: 230px; text-align: left; }
+        .staff-tag {
+            display: inline-block; padding: 1px 6px; margin: 1px 2px; border-radius: 4px;
+            background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 0.86em; color: #1e293b; white-space: nowrap;
+        }
+        .staff-tag b { color: #0056b3; margin-right: 2px; }
+        .due-pill {
+            display: inline-block; padding: 2px 7px; border-radius: 10px; font-size: 0.86em; font-weight: 800; white-space: nowrap;
+        }
+        .due-pill.urgent { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+        .due-pill.soon { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+        .due-pill.normal { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+        .due-pill.none { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
 
         /* 카드 글자 크기 조절 컴팩트 그룹 */
         .font-ctrl {
@@ -408,16 +552,16 @@
         .m-badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; padding-top: 7px; border-top: 1px solid #eee; font-size: calc(11px * var(--card-scale)); }
         .m-card .status-badge, .m-card .badge-wait { font-size: calc(11px * var(--card-scale)); }
         .m-work-badge {
-            display: inline-block; padding: 2px 7px; border-radius: 10px;
-            background: #fff1f2; border: 1px solid #fecdd3; color: #dc2626;
+            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            background: #eff6ff; border: 1px solid #93c5fd; color: #1d4ed8;
             font-size: calc(11.5px * var(--card-scale)); font-weight: 800;
-            white-space: nowrap;
+            white-space: nowrap; letter-spacing: -0.2px;
         }
-        table.main-table .m-work-badge, table.alps-table .m-work-badge {
+        table.main-table .m-work-badge, table.alps-table .m-work-badge, table.meeting-table .m-work-badge {
             font-size: 11px; padding: 1px 6px; letter-spacing: -0.2px;
         }
         .m-work-extra {
-            font-size: calc(10.5px * var(--card-scale)); color: #9f1239; font-weight: bold;
+            font-size: calc(10.5px * var(--card-scale)); color: #0369a1; font-weight: bold;
         }
         /* 공정사양서 제품 이미지 썸네일 (표 · 카드 · 상세) 및 확대 오버레이 */
         .part-thumb-cell { padding: 3px 6px !important; text-align: center; vertical-align: middle; }
@@ -504,11 +648,8 @@
         }
         #toast.show { opacity: 1; }
 
-        /* 모바일 반응형 (PC >1024px는 사내 원본 그대로 유지, 모바일 <=1024px/가로모드는 첫 화면부터 목록이 바로 보이도록 최적화) */
+        /* 모바일 반응형 (바타입 세로 · 스마트폰 가로 · 태블릿 최적화) */
         .mob-only { display: none; }
-        .mob-filter-drawer { display: contents; }
-        .alps-mob-top { display: contents; }
-        .alps-search-row { display: contents; }
 
         @media (max-width: 1024px), (max-height: 540px) {
             :root {
@@ -518,10 +659,10 @@
             }
             html, body { height: auto !important; overflow-x: hidden; overflow-y: auto !important; }
             #appScreen { height: auto !important; min-height: 100vh; padding: 6px 8px 24px; overflow: visible !important; }
-            .workspace, .list-layout, .list-content, .alps-panel, .cards-scroll {
+            .workspace, .list-layout, .list-content, .unified-panel, .alps-panel, .cards-scroll {
                 height: auto !important; overflow: visible !important;
             }
-            .list-layout { padding: 8px; gap: 0; border-radius: 8px; }
+            .list-layout, .unified-panel { padding: 8px; gap: 0; border-radius: 8px; }
             .list-table-wrap.is-card-mode, .alps-table-wrap.is-card-mode {
                 overflow: visible !important; border: none !important; background: transparent !important; box-shadow: none !important;
             }
@@ -529,7 +670,7 @@
                 max-height: 76vh; overflow: auto; -webkit-overflow-scrolling: touch;
             }
 
-            /* 슬림 헤더 + 바타입 스마트폰 겹침 방지 2줄 툴바 (1줄: 메뉴탭 3등분, 2줄: 건수·글자·표보기·새로고침) */
+            /* 슬림 헤더 + 바타입 스마트폰 겹침 방지 2줄 툴바 */
             .alps-header { margin-bottom: 6px; border-radius: 8px; }
             .alps-header-top { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; padding: 5px 10px; min-height: 36px; gap: 6px; }
             .alps-brand { gap: 6px; min-width: 0; }
@@ -543,15 +684,17 @@
                 padding: 5px 8px; gap: 5px; min-height: auto;
                 flex-direction: column; align-items: stretch; flex-wrap: nowrap;
             }
+            .nav-row-wrap { width: 100%; display: flex; align-items: center; gap: 6px; }
             .alps-nav-tabs {
-                width: 100%; display: flex; flex: none; flex-wrap: nowrap;
+                flex: 1; display: flex; flex-wrap: nowrap;
                 padding: 2px; gap: 2px; overflow: visible;
             }
             .alps-nav-tab {
-                flex: 1 1 0; min-width: 0; height: 30px; padding: 0 4px;
-                font-size: 12px; text-align: center; justify-content: center;
+                flex: 1 1 0; min-width: 0; height: 30px; padding: 0 6px;
+                font-size: 12.5px; text-align: center; justify-content: center;
                 white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             }
+            .fs-icon-btn { width: 34px; height: 34px; }
             .alps-toolbar-right {
                 width: 100%; display: flex; align-items: center; justify-content: flex-end;
                 gap: 4px; margin-left: 0; flex-wrap: wrap;
@@ -563,50 +706,17 @@
             .font-ctrl span { font-size: 10.5px; min-width: 30px; }
             #btnPrintTop, #btnSidebarToggle { display: none !important; }
 
-            /* 통합 제작리스트 모바일 세로·가로: 2줄(연도·시트·필터토글 + 검색창)만 기본 노출, 좌측 사이드바는 접이식 필터로 통합 */
             .sidebar { display: none !important; }
             .mob-only { display: inline-flex; }
-            .mobile-list-bar { display: flex; align-items: center; gap: 5px; margin-bottom: 5px; flex-wrap: nowrap; }
-            .mobile-list-bar select { height: 30px; font-size: 12px; padding: 0 6px; min-width: 0; flex: 1; }
-            .mob-filter-btn {
-                height: 30px; padding: 0 9px; border: 1px solid #0056b3; border-radius: 5px;
-                background: #eef6ff; color: #0056b3; font-size: 12px; font-weight: bold;
-                cursor: pointer; white-space: nowrap; flex-shrink: 0; font-family: inherit;
-                display: inline-flex; align-items: center; justify-content: center; gap: 3px;
-            }
-            .mob-filter-btn.open { background: #0056b3; color: #fff; }
-            .search-bar { gap: 5px; margin-bottom: 5px; flex-wrap: nowrap; }
-            .search-bar .radio-group { display: none; }
-            .search-bar input[type="text"] { min-width: 0; padding: 6px 9px; font-size: 12.5px; }
-            .search-bar .btn { padding: 5px 8px; font-size: 12px; }
-
-            .mob-filter-drawer {
-                display: none;
-                background: #f8fafc; border: 1px solid #dbe2ea; border-radius: 6px;
-                padding: 8px; margin-bottom: 6px; flex-direction: column; gap: 7px;
-                max-height: 44vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
-            }
-            .mob-filter-drawer.open { display: flex; }
-            .mob-filter-drawer .radio-group { display: inline-flex; flex-wrap: wrap; gap: 8px; font-size: 12px; padding: 4px 8px; }
-            .mob-filter-drawer .filter-row { margin-bottom: 0; }
-            .mob-count-strip { display: none !important; }
-
-            /* 공정사양서 · 사출기/레진정보 모바일: 통합 제작리스트와 동일한 2줄(선택+필터버튼 / 검색+초기화) + 접이식 필터 드로어 */
-            .alps-filter-bar { gap: 5px; margin-bottom: 6px; padding: 0; flex-direction: column; align-items: stretch; }
-            .alps-mob-top { display: flex; gap: 5px; align-items: center; width: 100%; }
-            .alps-mob-top .alps-year-select { flex: 1; min-width: 0; max-width: none; height: 30px; font-size: 12px; }
-            .alps-search-row { display: flex; gap: 5px; align-items: center; width: 100%; }
-            .alps-search-wrap { flex: 1; min-width: 0; }
-            .alps-search-input { width: 100%; height: 30px; font-size: 12.5px; }
-            .alps-search-row .btn { height: 30px; padding: 0 8px; font-size: 12px; flex-shrink: 0; }
-            .alps-filter-bar .alps-quick-wrap {
-                flex-wrap: wrap !important; overflow: visible !important; gap: 5px;
-            }
-            .alps-quick-wrap .q-filter { padding: 4px 10px; font-size: 11.5px; }
+            .unified-search-bar { gap: 5px; margin-bottom: 6px; }
+            .unified-search-input { height: 32px; font-size: 12.5px; padding: 0 9px; }
+            .unified-filter-btn { height: 32px; padding: 0 10px; font-size: 12px; }
+            .drawer-select-row { gap: 6px; }
+            .drawer-field { flex: 1 1 45%; min-width: 120px; }
+            .drawer-field select { flex: 1; min-width: 0; height: 30px; font-size: 12px; }
 
             .cards-wrap { grid-template-columns: 1fr; gap: 8px; }
             .m-card { padding: 11px 12px; }
-            .mach-detail-grid { grid-template-columns: repeat(2, 1fr); }
             .scroll-fab-wrap { right: 10px; bottom: 12px; }
             .scroll-fab { width: 32px; height: 32px; font-size: 13px; }
         }
@@ -614,22 +724,25 @@
         @media (max-height: 500px) {
             .alps-header-top { display: none !important; }
             .alps-toolbar { flex-direction: row !important; align-items: center !important; padding: 4px 8px; gap: 6px; }
+            .nav-row-wrap { width: auto !important; flex: 0 1 auto !important; }
             .alps-nav-tabs { width: auto !important; flex: 0 1 auto !important; }
-            .alps-nav-tab { flex: 0 0 auto !important; height: 27px; padding: 0 9px; font-size: 11.5px; }
+            .alps-nav-tab { flex: 0 0 auto !important; height: 27px; padding: 0 10px; font-size: 11.5px; }
+            .fs-icon-btn { width: 31px; height: 31px; }
             .alps-toolbar-right { width: auto !important; margin-left: auto !important; flex-wrap: nowrap !important; }
             #toolbarResultCount { display: none !important; }
-            .list-layout { padding: 5px 6px; }
+            .list-layout, .unified-panel { padding: 5px 6px; }
             .list-table-wrap:not(.is-card-mode), .alps-table-wrap:not(.is-card-mode) { max-height: calc(100vh - 115px); }
         }
         @media (max-width: 560px) {
-            .mach-detail-grid { grid-template-columns: 1fr; }
             .detail-k { width: 100px; }
+            .meeting-bar { padding: 5px 8px; gap: 5px; }
+            .meeting-search { width: 120px; }
         }
         @media print {
-            body, html, #appScreen, .workspace, .list-layout, .list-content, .list-table-wrap, .alps-panel, .alps-table-wrap {
+            body, html, #appScreen, .workspace, .list-layout, .list-content, .list-table-wrap, .unified-panel, .alps-panel, .alps-table-wrap {
                 height: auto !important; overflow: visible !important; display: block !important; border: none !important; padding: 0 !important;
             }
-            .alps-header, .sidebar, .search-bar, .filter-row, .mobile-list-bar, .alps-filter-bar, .scroll-fab-wrap, .modal-bg { display: none !important; }
+            .alps-header, .sidebar, .unified-search-bar, .unified-filter-drawer, .scroll-fab-wrap, .modal-bg { display: none !important; }
         }
     </style>
 </head>
@@ -645,7 +758,7 @@
             <div class="login-chips">
                 <span>통합 제작리스트</span>
                 <span>공정사양서</span>
-                <span>사출기/레진정보</span>
+                <span>아침회의 전체화면</span>
             </div>
             <div class="pw-row">
                 <input type="password" id="loginPw" autocomplete="one-time-code" placeholder="공용 접속 비밀번호 입력"
@@ -680,11 +793,17 @@
                 </div>
             </div>
             <div class="alps-toolbar">
-                <nav class="alps-nav-tabs" aria-label="주요 메뉴">
-                    <button type="button" class="alps-nav-tab active" data-tab="list" onclick="switchMainTab('list')">통합 제작리스트</button>
-                    <button type="button" class="alps-nav-tab" data-tab="spec" onclick="switchMainTab('spec')">공정사양서</button>
-                    <button type="button" class="alps-nav-tab" data-tab="mach" onclick="switchMainTab('mach')">사출기/레진정보</button>
-                </nav>
+                <div class="nav-row-wrap">
+                    <nav class="alps-nav-tabs" aria-label="주요 메뉴">
+                        <button type="button" class="alps-nav-tab active" data-tab="list" onclick="switchMainTab('list')">통합 제작리스트</button>
+                        <button type="button" class="alps-nav-tab" data-tab="spec" onclick="switchMainTab('spec')">공정사양서</button>
+                    </nav>
+                    <button type="button" class="fs-icon-btn" id="btnMeetingFullscreen" onclick="enterMeetingMode()" title="아침회의 전체화면 보기 (제작진행중)" aria-label="아침회의 전체화면">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                        </svg>
+                    </button>
+                </div>
                 <div class="alps-toolbar-right">
                     <span id="toolbarResultCount" style="font-size:12px; font-weight:bold; color:#475569; margin-right:4px;"></span>
                     <div class="font-ctrl" id="cardFontCtrl" title="카드 글자 크기 조절">
@@ -692,10 +811,10 @@
                         <span id="cardFontLabel">100%</span>
                         <button type="button" onclick="adjustCardFont(1)" aria-label="글자 크게">가+</button>
                     </div>
-                    <button type="button" class="alps-tool-btn" id="btnSidebarToggle" onclick="toggleDesktopSidebar()" title="좌측 목록 사이드바 접기/열기">◀ 목록접기</button>
+                    <button type="button" class="alps-tool-btn" id="btnSidebarToggle" onclick="toggleDesktopSidebar()" title="좌측 연도별 목록 펼치기/접기">▶ 연도목록</button>
                     <button type="button" class="alps-tool-btn" id="viewModeToggleBtn" onclick="toggleViewMode()">📱 카드 보기</button>
                     <button type="button" class="alps-tool-btn pwa-install-btn" id="topPwaBtn" onclick="triggerPwaInstall()">📲 앱 설치</button>
-                    <button type="button" class="alps-tool-btn" onclick="reloadEncryptedData()">🔄 새로고침</button>
+                    <button type="button" class="alps-tool-btn" onclick="reloadEncryptedData()" title="필터 초기화 및 최신 데이터 새로고침">🔄 새로고침</button>
                     <button type="button" class="alps-tool-btn" id="btnPrintTop" onclick="window.print()">🖨️ 인쇄</button>
                 </div>
             </div>
@@ -708,6 +827,30 @@
     <div class="scroll-fab-wrap" id="scrollFabWrap" style="display:none;" title="목록 빠른 이동">
         <button class="scroll-fab" onclick="scrollActiveTable('top')" title="맨 위로 이동">▲</button>
         <button class="scroll-fab" onclick="scrollActiveTable('bottom')" title="맨 아래로 이동">▼</button>
+    </div>
+
+    <!-- 📺 아침회의 전용 전체화면 오버레이 (제작 진행중 11개 핵심 항목) -->
+    <div id="meetingOverlay" aria-label="아침회의 전체화면">
+        <div class="meeting-bar">
+            <div class="meeting-bar-left">
+                <span class="meeting-title">📋 아침회의 · 제작 진행중</span>
+                <span class="meeting-cnt" id="meetingCountBadge">0건</span>
+                <div class="meeting-chips" id="meetingSheetChips"></div>
+            </div>
+            <div class="meeting-bar-right">
+                <input type="text" class="meeting-search" id="meetingSearchInp" placeholder="🔍 회의 내 검색..."
+                    oninput="meetingQuery=this.value; debouncedRun(renderMeetingTable)">
+                <button type="button" class="meeting-mini-btn" id="meetingSortBtn" onclick="toggleMeetingSort()" title="정렬 전환">📅 납기순</button>
+                <button type="button" class="meeting-mini-btn" onclick="adjustMeetingFont(-1)" title="글자 작게">가-</button>
+                <button type="button" class="meeting-mini-btn" onclick="adjustMeetingFont(1)" title="글자 크게">가+</button>
+                <button type="button" class="meeting-exit-btn" id="btnMeetingExit" onclick="exitMeetingMode()" title="전체화면 축소 (원래 화면으로)" aria-label="전체화면 축소">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div class="meeting-table-wrap" id="meetingTableWrap"></div>
     </div>
 
     <!-- 제품 이미지 확대 라이트박스 -->
@@ -780,13 +923,14 @@
         let lastSpecRows = [];
         let specFilterDrawerOpen = false;
 
-        // 탭 3 (사출기/레진정보) 상태
-        let machSheet = '';
-        let machFilters = [];
-        let machQuery = '';
-        let machLimit = 300;
-        let lastMachRows = [];
-        let machFilterDrawerOpen = false;
+        // 아침회의 전용 전체화면 상태 (제작 진행중 11개 핵심 항목)
+        let meetingMode = false;
+        let meetingSheetFilter = '신작'; // '신작' | '수정' | 'cnc' | '트리밍' | '현장' | 'ALL'
+        let meetingSort = 'due';         // 'due' | 'no'
+        let meetingQuery = '';
+        const MEETING_SCALE_STEPS = [0.85, 1.0, 1.15, 1.3, 1.45];
+        let meetingScaleIdx = 1;
+        let lastMeetingItems = [];
 
         function showToast(msg) {
             const el = document.getElementById('toast');
@@ -894,10 +1038,14 @@
         }
         async function reloadEncryptedData() {
             if (!activePassword) return;
-            showToast('🔄 최신 데이터를 불러오는 중...');
+            showToast('🔄 검색·필터 초기화 및 최신 데이터 갱신 중...');
             try {
-                applyDecryptedPayload(await fetchAndDecrypt(activePassword), true);
-                showToast('✅ 최신 데이터로 갱신되었습니다.');
+                // 새로고침 시 모든 검색어·필터 상태도 깔끔하게 초기화!
+                listQuery = ''; listProgress = 'all'; listRedOnly = false; listActiveClients = []; listLimit = 300;
+                specQuery = ''; specItemFilter = 'ALL'; specUnverifiedOnly = false;
+                mobFilterDrawerOpen = false; specFilterDrawerOpen = false;
+                applyDecryptedPayload(await fetchAndDecrypt(activePassword), false);
+                showToast('✅ 초기화 및 최신 데이터 갱신이 완료되었습니다.');
             } catch (e) {
                 if (e.message === 'PW_MISMATCH') { alert('공용 비밀번호가 변경되었습니다. 다시 로그인해 주세요.'); handleLogout(); }
                 else showToast('❌ 갱신 실패: ' + e.message);
@@ -967,17 +1115,16 @@
 
             if (!keepSelection || listCheckedKeys.size === 0) applyDefaultListSelection();
             const aYears = Object.keys(alpsData.processByYear || {}).sort((a, b) => b.localeCompare(a));
-            if (!keepSelection || !alpsData.processByYear[specYear]) specYear = aYears[0] || '';
-            const mSheets = Object.keys(machineData);
-            if (!keepSelection || !machineData[machSheet]) machSheet = mSheets[0] || '';
+            if (!keepSelection || (specYear !== 'ALL' && !alpsData.processByYear[specYear])) specYear = aYears[0] || '';
 
             updateViewToggleLabel();
             renderActiveTab();
+            if (meetingMode) renderMeetingTable();
         }
         const CARD_SCALE_KEY = 'mt_ext_card_scale_v1';
         const CARD_SCALE_STEPS = [0.85, 1.0, 1.15, 1.3, 1.45];
         let cardScaleIdx = 1;
-        let desktopSidebarCollapsed = false;
+        let desktopSidebarCollapsed = true;
         let deferredPwaPrompt = null;
 
         function loadSavedCardScale() {
@@ -1009,7 +1156,7 @@
             const lay = document.querySelector('.list-layout');
             if (lay) lay.classList.toggle('sidebar-collapsed', desktopSidebarCollapsed);
             const btn = document.getElementById('btnSidebarToggle');
-            if (btn) btn.textContent = desktopSidebarCollapsed ? '▶ 목록열기' : '◀ 목록접기';
+            if (btn) btn.textContent = desktopSidebarCollapsed ? '▶ 연도목록' : '◀ 목록접기';
             requestAnimationFrame(applyPartNameMarquee);
         }
         function updatePwaInstallButtons(show) {
@@ -1055,7 +1202,7 @@
             renderActiveTab();
         }
         function switchMainTab(tab) {
-            if (!['list', 'spec', 'mach'].includes(tab)) return;
+            if (!['list', 'spec'].includes(tab)) return;
             activeMainTab = tab;
             document.querySelectorAll('.alps-nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
             renderActiveTab();
@@ -1063,8 +1210,7 @@
         function renderActiveTab() {
             const titleMap = {
                 list: '메인텍 통합 제작리스트',
-                spec: '공정사양서 DB',
-                mach: '사출기/레진 정보'
+                spec: '공정사양서 DB'
             };
             document.getElementById('pageTitleEl').textContent = titleMap[activeMainTab];
             document.title = titleMap[activeMainTab];
@@ -1075,7 +1221,6 @@
 
             if (activeMainTab === 'list') renderListShell();
             else if (activeMainTab === 'spec') renderSpecShell();
-            else if (activeMainTab === 'mach') renderMachShell();
         }
         function debouncedRun(fn) { clearTimeout(searchTimer); searchTimer = setTimeout(fn, 150); }
         function scrollActiveTable(dir) {
@@ -1163,7 +1308,7 @@
             const colCnt = Math.max(r0.length, r1.length);
             const labels = [];
             let orderCol = -1, dueCol = -1, salesCol = -1, workerCol = -1, camCol = -1, cadCol = -1;
-            let refNoteCol = -1, ordererCol = -1, molderCol = -1, noteCol = -1;
+            let refNoteCol = -1, ordererCol = -1, molderCol = -1, noteCol = -1, shrinkCol = -1, resinCol = -1;
             const partCol = sheetName.includes('수정') ? 4 : 2;
             for (let i = 0; i < colCnt; i++) {
                 const t0 = String(r0[i] || '').replace(/\s+/g, ' ').trim();
@@ -1193,9 +1338,11 @@
                 if (ordererCol === -1 && j.includes('발주처')) ordererCol = i;
                 if (molderCol === -1 && j.includes('사출처')) molderCol = i;
                 if (noteCol === -1 && (j.includes('특이사항') || j.includes('비고'))) noteCol = i;
+                if (shrinkCol === -1 && j.includes('수축율')) shrinkCol = i;
+                if (resinCol === -1 && (j1 === '수지' || j.includes('수지') || j.toLowerCase().includes('resin'))) resinCol = i;
             }
             if (workerCol === -1) workerCol = (cadCol !== -1) ? cadCol : (camCol !== -1 ? camCol : salesCol);
-            return { colCnt, labels, r0, r1, partCol, orderCol, dueCol, salesCol, workerCol, camCol, cadCol, refNoteCol, ordererCol, molderCol, noteCol };
+            return { colCnt, labels, r0, r1, partCol, orderCol, dueCol, salesCol, workerCol, camCol, cadCol, refNoteCol, ordererCol, molderCol, noteCol, shrinkCol, resinCol };
         }
         // 표의 폭을 넘는 긴 품명에만 부드러운 글자 슬라이딩 애니메이션 자동 적용
         function applyPartNameMarquee() {
@@ -1240,10 +1387,11 @@
             }
         }
         function mobileSelectYearOrSheet() {
-            const y = document.getElementById('mobYearSel')?.value || '';
-            const cat = document.getElementById('mobCatSel')?.value || 'ALL';
+            const y = document.getElementById('mobYearSel')?.value || 'RECENT2';
+            const cat = document.getElementById('mobCatSel')?.value || '신작';
             listCheckedKeys.clear();
-            const years = (y === 'ALL') ? Object.keys(savedData).sort((a, b) => b.localeCompare(a)) : [y];
+            const allYears = Object.keys(savedData).sort((a, b) => b.localeCompare(a));
+            const years = (y === 'ALL') ? allYears : (y === 'RECENT2' ? allYears.slice(0, 2) : [y]);
             for (const yr of years) {
                 for (const s of sortSheets(Object.keys(savedData[yr] || {}))) {
                     if (cat === 'ALL' || getSheetCatKey(s) === cat) listCheckedKeys.add(`${yr}||${s}`);
@@ -1256,12 +1404,14 @@
             const ws = document.getElementById('workspaceArea');
             const years = Object.keys(savedData).sort((a, b) => b.localeCompare(a));
             const checkedArr = Array.from(listCheckedKeys);
-            const selYears = Array.from(new Set(checkedArr.map(k => k.split('||')[0])));
+            const selYears = Array.from(new Set(checkedArr.map(k => k.split('||')[0]))).sort((a, b) => b.localeCompare(a));
             const selCats = Array.from(new Set(checkedArr.map(k => getSheetCatKey(k.split('||')[1] || ''))));
-            const curMobYear = (selYears.length === 1) ? selYears[0] : (selYears.length > 2 ? 'ALL' : (selYears[0] || years[0] || ''));
+            const isRecent2 = (selYears.length === 2 && selYears[0] === years[0] && selYears[1] === years[1]);
+            const curMobYear = (selYears.length === 1) ? selYears[0] : (isRecent2 ? 'RECENT2' : (selYears.length >= years.length ? 'ALL' : (selYears[0] || years[0] || '')));
             const curMobCat = (selCats.length === 1) ? selCats[0] : 'ALL';
 
-            const mobYearOpts = `<option value="ALL"${curMobYear === 'ALL' ? ' selected' : ''}>전체 연도</option>` +
+            const mobYearOpts = `<option value="RECENT2"${curMobYear === 'RECENT2' ? ' selected' : ''}>최근 2개년</option>` +
+                `<option value="ALL"${curMobYear === 'ALL' ? ' selected' : ''}>전체 연도</option>` +
                 years.map(y => `<option value="${escAttr(y)}"${curMobYear === y ? ' selected' : ''}>${escHtml(y)}년</option>`).join('');
             const mobCatOpts = [
                 ['신작', '신작금형'], ['수정', '수정금형'], ['cnc', 'CNC지그'], ['트리밍', '트리밍지그'], ['현장', '현장금형'], ['ALL', '전체 시트']
@@ -1284,33 +1434,24 @@
                         <div class="sidebar-list" id="listSidebarEl"></div>
                     </div>
                     <div class="list-content">
-                        <div class="mobile-list-bar">
-                            <select class="alps-year-select" id="mobYearSel" onchange="mobileSelectYearOrSheet()">${mobYearOpts}</select>
-                            <select class="alps-year-select" id="mobCatSel" onchange="mobileSelectYearOrSheet()">${mobCatOpts}</select>
-                            <button type="button" class="mob-filter-btn${mobFilterDrawerOpen ? ' open' : ''}" id="mobFilterToggleBtn" onclick="toggleMobFilterDrawer()">⚙️ 필터${fCnt ? `(${fCnt})` : ''} ${mobFilterDrawerOpen ? '▴' : '▾'}</button>
-                        </div>
-                        <div class="search-bar">
-                            <div class="radio-group">
-                                <label><input type="radio" name="extProg" value="all" ${listProgress === 'all' ? 'checked' : ''} onchange="listProgress='all'; renderListBody()"> 📋 전체</label>
-                                <label><input type="radio" name="extProg" value="progress" ${listProgress === 'progress' ? 'checked' : ''} onchange="listProgress='progress'; renderListBody()"> ⏳ 진행중</label>
-                                <label><input type="radio" name="extProg" value="waiting" ${listProgress === 'waiting' ? 'checked' : ''} onchange="listProgress='waiting'; renderListBody()"> 🟡 제작대기</label>
-                            </div>
-                            <input type="text" id="listSearchInp" value="${escAttr(listQuery)}" placeholder="🔍 통합검색 (26MT5400, 5400, 모델, 품명, 업체...)"
+                        <div class="unified-search-bar">
+                            <input type="text" class="unified-search-input" id="listSearchInp" value="${escAttr(listQuery)}" placeholder="🔍 통합검색 (26MT5400, 5400, 모델, 품명, 업체...)"
                                 oninput="listQuery=this.value; listLimit=300; debouncedRun(renderListBody)">
-                            <button class="btn" onclick="resetListFilters()">🔄 초기화</button>
+                            <button type="button" class="unified-filter-btn${mobFilterDrawerOpen ? ' open' : ''}" id="mobFilterToggleBtn" onclick="toggleMobFilterDrawer()">⚙️ 필터${fCnt ? `(${fCnt})` : ''} ${mobFilterDrawerOpen ? '▴' : '▾'}</button>
                         </div>
-                        <div class="mob-filter-drawer${mobFilterDrawerOpen ? ' open' : ''}" id="mobFilterDrawer">
-                            <div class="mob-only" style="flex-wrap:wrap; gap:6px;">
-                                <div class="radio-group">
-                                    <label><input type="radio" name="extProgM" value="all" ${listProgress === 'all' ? 'checked' : ''} onchange="listProgress='all'; renderListShell()"> 전체</label>
-                                    <label><input type="radio" name="extProgM" value="progress" ${listProgress === 'progress' ? 'checked' : ''} onchange="listProgress='progress'; renderListShell()"> 진행중</label>
-                                    <label><input type="radio" name="extProgM" value="waiting" ${listProgress === 'waiting' ? 'checked' : ''} onchange="listProgress='waiting'; renderListShell()"> 제작대기</label>
+                        <div class="unified-filter-drawer${mobFilterDrawerOpen ? ' open' : ''}" id="mobFilterDrawer">
+                            <div class="drawer-select-row">
+                                <label class="drawer-field"><span>연도</span><select id="mobYearSel" onchange="mobileSelectYearOrSheet()">${mobYearOpts}</select></label>
+                                <label class="drawer-field"><span>리스트</span><select id="mobCatSel" onchange="mobileSelectYearOrSheet()">${mobCatOpts}</select></label>
+                                <div class="radio-group" style="padding:3px 8px; font-size:12px;">
+                                    <label><input type="radio" name="extProg" value="all" ${listProgress === 'all' ? 'checked' : ''} onchange="listProgress='all'; updateMobFilterBtnLabel(); renderListBody()"> 전체</label>
+                                    <label><input type="radio" name="extProg" value="progress" ${listProgress === 'progress' ? 'checked' : ''} onchange="listProgress='progress'; updateMobFilterBtnLabel(); renderListBody()"> 진행중</label>
+                                    <label><input type="radio" name="extProg" value="waiting" ${listProgress === 'waiting' ? 'checked' : ''} onchange="listProgress='waiting'; updateMobFilterBtnLabel(); renderListBody()"> 제작대기</label>
                                 </div>
+                                <span id="quickFiltersEl"></span>
                             </div>
-                            <div class="filter-row" id="clientFiltersEl"></div>
-                            <div class="filter-row" id="quickFiltersEl"></div>
+                            <div class="drawer-chip-row" id="clientFiltersEl"></div>
                         </div>
-                        <div class="mob-only mob-count-strip" id="mobListCountStrip"><span></span><span style="font-weight:normal;color:#64748b;">항목 탭하여 상세 보기</span></div>
                         <div class="list-table-wrap${viewMode === 'card' ? ' is-card-mode' : ''}" id="listBodyEl"></div>
                     </div>
                 </div>`;
@@ -1486,7 +1627,7 @@
             }
 
             if (viewMode === 'card') {
-                // 최신 연도(2027 -> 2026 -> ...)가 무조건 먼저 오도록 그룹 순서는 유지하고, 각 연도 그룹 내부 행만 최신순(역순) 표시!
+                // 공정사양서 카드 디자인과 완전히 통일된 레이아웃 + 최신 연도(2027 -> 2026) 우선 정렬
                 const orderedCards = [];
                 for (const g of groups) {
                     for (let i = g.items.length - 1; i >= 0; i--) orderedCards.push(g.items[i]);
@@ -1494,38 +1635,72 @@
                 const cards = orderedCards.slice(0, listLimit);
                 const moreBtn = (orderedCards.length > listLimit)
                     ? `<div class="load-more-wrap"><button class="btn btn-blue" onclick="listLimit+=300; renderListBody()">➕ 더 보기 (${cards.length} / ${orderedCards.length}건)</button></div>` : '';
-                wrap.innerHTML = `<div class="cards-scroll" style="padding:8px;"><div class="cards-wrap">${cards.map(it => {
+                wrap.innerHTML = `<div class="cards-scroll" style="padding:4px 2px 24px;"><div class="cards-wrap">${cards.map(it => {
                     const m = it.meta;
                     const noBadge = it.isWait
                         ? `<span class="badge-wait">제작대기</span>`
-                        : `<span class="m-work-badge">${escHtml(it.workCode || it.row[0])}</span>${it.workExtra ? ` <span class="m-work-extra">${escHtml(it.workExtra)}</span>` : ''}`;
+                        : `<span class="m-work-badge">${escHtml(it.workCode || it.row[0])}</span>`;
+                    const modelTxt = String(it.row[1] || '').trim();
+                    const partTxt = String(it.row[m.partCol] || '').trim();
                     const ord = (m.orderCol >= 0) ? String(it.row[m.orderCol] || '').trim() : '';
                     const sales = (m.salesCol >= 0) ? String(it.row[m.salesCol] || '').trim() : '';
                     const workerRaw = (m.workerCol >= 0 && m.workerCol !== m.salesCol) ? String(it.row[m.workerCol] || '').trim() : '';
                     const workerDisp = (it.refInfo && it.refInfo.worker && it.refInfo.worker !== workerRaw)
                         ? (workerRaw ? `${workerRaw}(${it.refInfo.worker})` : it.refInfo.worker) : workerRaw;
+                    const cam = (m.camCol >= 0 && m.camCol !== m.workerCol && m.camCol !== m.cadCol) ? String(it.row[m.camCol] || '').trim() : '';
                     const cad = (m.cadCol >= 0 && m.cadCol !== m.workerCol) ? String(it.row[m.cadCol] || '').trim() : '';
+                    const shrink = (m.shrinkCol >= 0) ? String(it.row[m.shrinkCol] || '').trim() : '';
+                    const resin = (m.resinCol >= 0) ? String(it.row[m.resinCol] || '').trim() : '';
                     const orderer = (m.ordererCol >= 0) ? String(it.row[m.ordererCol] || '').trim() : '';
                     const molder = (m.molderCol >= 0) ? String(it.row[m.molderCol] || '').trim() : '';
                     const refNote = (m.refNoteCol >= 0) ? String(it.row[m.refNoteCol] || '').trim() : '';
                     const note = (m.noteCol >= 0) ? String(it.row[m.noteCol] || '').trim() : '';
                     const mb = (it.refInfo && it.refInfo.moldBase) ? it.refInfo.moldBase : '';
+
+                    // 공정사양서 우측 상단 상태 배지와 동일한 구조
+                    let statusBadge = `<span class="status-badge status-blue">진행중</span>`;
+                    if (it.isRed) statusBadge = `<span class="status-badge status-x">보류·취소</span>`;
+                    else if (it.isWait) statusBadge = `<span class="status-badge status-update">제작대기</span>`;
+                    else if (it.diffDays !== null && it.diffDays < 0) statusBadge = `<span class="status-badge status-o">완료</span>`;
+
+                    let dueBadgeHtml = `<span style="color:#94a3b8;">미지정</span>`;
+                    if (it.dueStr) {
+                        if (it.diffDays !== null && it.diffDays >= 0 && it.diffDays <= 2) {
+                            dueBadgeHtml = `<span class="due-pill urgent">${escHtml(it.dueStr)} (D-${it.diffDays})</span>`;
+                        } else if (it.diffDays !== null && it.diffDays > 2 && it.diffDays <= 7) {
+                            dueBadgeHtml = `<span class="due-pill soon">${escHtml(it.dueStr)} (D-${it.diffDays})</span>`;
+                        } else {
+                            dueBadgeHtml = `<span class="due-pill normal">${escHtml(it.dueStr)}</span>`;
+                        }
+                    }
+
                     return `<div class="m-card ${it.isRed ? 'red-row' : ''}" onclick="openListDetail(${it.flatIdx})">
-                        <div class="m-card-top"><div>${noBadge}</div><span class="m-sheet-tag">${it.year}년 · ${escHtml(it.sheet)}</span></div>
-                        <div class="m-model">${escHtml(it.row[1] || '-')}</div>
-                        <div class="m-part">${escHtml(it.row[m.partCol] || '')}</div>
+                        <div class="m-card-top">
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+                                ${noBadge}
+                                <span class="m-no">${escHtml(modelTxt || '-')}</span>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                        <div class="m-model">${escHtml(partTxt || '-')}</div>
+                        ${refNote ? `<div class="m-part" style="color:#475569;">${escHtml(refNote)}</div>` : ''}
                         <div class="m-meta">
-                            ${ord ? `<span><b>발주</b> ${escHtml(ord)}</span>` : ''}
-                            ${it.dueStr ? `<span><b>납기</b> ${escHtml(it.dueStr)}</span>` : ''}
                             ${sales ? `<span><b>영업담당</b> ${escHtml(sales)}</span>` : ''}
                             ${workerDisp ? `<span><b>사상</b> ${escHtml(workerDisp)}</span>` : ''}
+                            ${cam ? `<span><b>CAM</b> ${escHtml(cam)}</span>` : ''}
                             ${cad ? `<span><b>CAD</b> ${escHtml(cad)}</span>` : ''}
+                            ${shrink ? `<span><b>수축율</b> ${escHtml(shrink)}</span>` : ''}
+                            ${resin ? `<span><b>수지</b> ${escHtml(resin)}</span>` : ''}
                             ${orderer ? `<span><b>발주처</b> ${escHtml(orderer)}</span>` : ''}
                             ${molder ? `<span><b>사출처</b> ${escHtml(molder)}</span>` : ''}
-                            ${refNote ? `<span><b>참고</b> ${escHtml(refNote)}</span>` : ''}
                             ${mb ? `<span style="color:#15803d;"><b>M/B</b> ${escHtml(mb)}</span>` : ''}
                         </div>
-                        ${note ? `<div class="m-note">📝 ${escHtml(note)}</div>` : ''}
+                        ${note ? `<div class="m-note"><b>특이사항:</b> ${escHtml(note)}</div>` : ''}
+                        <div class="spec-dash-row">
+                            <span class="spec-dash-item"><span class="m-sheet-tag">${it.year}년 · ${escHtml(it.sheet)}</span></span>
+                            ${ord ? `<span class="spec-dash-item"><b>발주</b> ${escHtml(ord)}</span>` : ''}
+                            <span class="spec-dash-item"><b>납기</b> ${dueBadgeHtml}</span>
+                        </div>
                     </div>`;
                 }).join('')}</div>${moreBtn}</div>`;
                 return;
@@ -1843,27 +2018,22 @@
                 years.map(y => `<option value="${escAttr(y)}"${specYear === y ? ' selected' : ''}>${escHtml(y)}년도</option>`).join('');
             const itemBtns = [`<button type="button" class="q-filter${specItemFilter === 'ALL' && !specUnverifiedOnly ? ' active' : ''}" onclick="specItemFilter='ALL'; specUnverifiedOnly=false; renderSpecShell()">전체 보기</button>`]
                 .concat(items.map(w => `<button type="button" class="q-filter${specItemFilter === w ? ' active' : ''}" onclick="specItemFilter='${escAttr(w)}'; renderSpecShell()">${escHtml(w)}</button>`))
-                .concat([`<button type="button" class="q-filter q-filter-red${specUnverifiedOnly ? ' active' : ''}" onclick="specUnverifiedOnly=!specUnverifiedOnly; renderSpecShell()">⚠️ 미적용만</button>`])
                 .join('');
             const fCnt = getSpecActiveFilterCount();
 
             ws.innerHTML = `
-                <div class="alps-panel">
-                    <div class="alps-filter-bar">
-                        <div class="alps-mob-top">
-                            <select class="alps-year-select" onchange="specYear=this.value; specItemFilter='ALL'; specUnverifiedOnly=false; renderSpecShell()">${yearOpts || '<option>데이터 없음</option>'}</select>
-                            <button type="button" class="mob-only mob-filter-btn${specFilterDrawerOpen ? ' open' : ''}" id="specFilterToggleBtn" onclick="toggleSpecFilterDrawer()">⚙️ 필터${fCnt ? `(${fCnt})` : ''} ${specFilterDrawerOpen ? '▴' : '▾'}</button>
+                <div class="unified-panel">
+                    <div class="unified-search-bar">
+                        <input type="text" class="unified-search-input" id="specSearchInp" value="${escAttr(specQuery)}" placeholder="🔍 통합검색 (26MT5078, 5078, Part No, 부품명, 수지...)"
+                            oninput="specQuery=this.value; debouncedRun(renderSpecBody)">
+                        <button type="button" class="unified-filter-btn${specFilterDrawerOpen ? ' open' : ''}" id="specFilterToggleBtn" onclick="toggleSpecFilterDrawer()">⚙️ 필터${fCnt ? `(${fCnt})` : ''} ${specFilterDrawerOpen ? '▴' : '▾'}</button>
+                    </div>
+                    <div class="unified-filter-drawer${specFilterDrawerOpen ? ' open' : ''}" id="specFilterDrawer">
+                        <div class="drawer-select-row">
+                            <label class="drawer-field"><span>연도</span><select id="specYearSel" onchange="specYear=this.value; specItemFilter='ALL'; specUnverifiedOnly=false; renderSpecShell()">${yearOpts || '<option>데이터 없음</option>'}</select></label>
+                            <button type="button" class="q-filter q-filter-red${specUnverifiedOnly ? ' active' : ''}" onclick="specUnverifiedOnly=!specUnverifiedOnly; renderSpecShell()">⚠️ 미적용만</button>
                         </div>
-                        <div class="alps-search-row">
-                            <div class="alps-search-wrap">
-                                <input type="text" class="alps-search-input" id="specSearchInp" value="${escAttr(specQuery)}" placeholder="🔍 통합검색 (26MT5078, 5078, Part No, 부품명, 수지...)"
-                                    oninput="specQuery=this.value; debouncedRun(renderSpecBody)">
-                            </div>
-                            <button type="button" class="btn" onclick="resetSpecFilters()">🔄 초기화</button>
-                        </div>
-                        <div class="mob-filter-drawer${specFilterDrawerOpen ? ' open' : ''}" id="specFilterDrawer">
-                            <div class="alps-quick-wrap">${itemBtns}</div>
-                        </div>
+                        <div class="drawer-chip-row"><span class="drawer-row-label">📦 ITEM:</span>${itemBtns}</div>
                     </div>
                     <div class="${viewMode === 'card' ? 'cards-scroll' : 'alps-table-wrap'}" id="specBodyEl"></div>
                 </div>`;
@@ -2055,147 +2225,228 @@
         }
 
         // ==========================================================
-        // ⚙️ 탭 3: 사출기/레진 정보 (모바일 접이식 필터 통합 + 3열 상세 팝업)
+        // 📺 아침회의 전용 전체화면 뷰 (제작 진행중 11개 핵심 항목만 100% 화면 활용)
         // ==========================================================
-        function toggleMachFilterDrawer() {
-            machFilterDrawerOpen = !machFilterDrawerOpen;
-            const dr = document.getElementById('machFilterDrawer');
-            const btn = document.getElementById('machFilterToggleBtn');
-            if (dr) dr.classList.toggle('open', machFilterDrawerOpen);
-            if (btn) {
-                btn.classList.toggle('open', machFilterDrawerOpen);
-                const cnt = machFilters.length;
-                btn.textContent = `⚙️ 필터${cnt ? `(${cnt})` : ''} ${machFilterDrawerOpen ? '▴' : '▾'}`;
-            }
+        function enterMeetingMode() {
+            meetingMode = true;
+            const ov = document.getElementById('meetingOverlay');
+            ov.classList.add('active');
+            ov.style.setProperty('--meeting-scale', String(MEETING_SCALE_STEPS[meetingScaleIdx] || 1));
+            const inp = document.getElementById('meetingSearchInp');
+            if (inp) inp.value = meetingQuery;
+            renderMeetingChips();
+            renderMeetingTable();
+            // 지원 브라우저에서 진짜 OS 전체화면까지 진입 시도 (실패해도 오버레이 100% 전체화면 정상 동작)
+            try {
+                if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                }
+            } catch { }
         }
-        function resetMachFilters() {
-            machQuery = ''; machFilters = []; machLimit = 300;
-            renderMachShell();
+        function exitMeetingMode() {
+            meetingMode = false;
+            const ov = document.getElementById('meetingOverlay');
+            if (ov) ov.classList.remove('active');
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+            } catch { }
         }
-        function getMachFilterCandidates(sObj) {
-            if (!sObj || !sObj.showFilters) return [];
-            if (sObj.filterList && sObj.filterList.trim() !== '') return sObj.filterList.split('|').map(s => s.trim()).filter(Boolean);
-            const idx = (sObj.headers || []).findIndex(h => String(h).includes('회사') || String(h).includes('제조사'));
-            if (idx === -1) return [];
-            const set = new Set();
-            (sObj.rows || []).forEach(r => { const v = String(r[idx] ?? '').trim(); if (v) set.add(v); });
-            return Array.from(set).sort();
+        function setMeetingSheetFilter(cat) {
+            meetingSheetFilter = cat;
+            renderMeetingChips();
+            renderMeetingTable();
         }
-        function renderMachShell() {
-            const ws = document.getElementById('workspaceArea');
-            const sheets = Object.keys(machineData);
-            if (!sheets.includes(machSheet)) machSheet = sheets[0] || '';
-            const sObj = machineData[machSheet];
-            const filters = getMachFilterCandidates(sObj);
-
-            const sheetOpts = sheets.map(s => `<option value="${escAttr(s)}"${s === machSheet ? ' selected' : ''}>${escHtml(s)}</option>`).join('');
-            const filterBtns = filters.length > 0
-                ? `<button type="button" class="q-filter${machFilters.length === 0 ? ' active' : ''}" onclick="machFilters=[]; machLimit=300; renderMachShell()">전체 보기</button>` +
-                  filters.map(c => `<button type="button" class="q-filter${machFilters.includes(c) ? ' active' : ''}" onclick="toggleMachFilter('${escAttr(c)}')">${escHtml(c)}</button>`).join('')
-                : '';
-            const fCnt = machFilters.length;
-
-            ws.innerHTML = `
-                <div class="alps-panel">
-                    <div class="alps-filter-bar">
-                        <div class="alps-mob-top">
-                            <select class="alps-year-select" id="machSheetSel" onchange="machSheet=this.value; machFilters=[]; machLimit=300; renderMachShell()">${sheetOpts || '<option>시트 없음</option>'}</select>
-                            ${filters.length > 0 ? `<button type="button" class="mob-only mob-filter-btn${machFilterDrawerOpen ? ' open' : ''}" id="machFilterToggleBtn" onclick="toggleMachFilterDrawer()">⚙️ 필터${fCnt ? `(${fCnt})` : ''} ${machFilterDrawerOpen ? '▴' : '▾'}</button>` : ''}
-                        </div>
-                        <div class="alps-search-row">
-                            <div class="alps-search-wrap">
-                                <input type="text" class="alps-search-input" id="machSearchInp" value="${escAttr(machQuery)}" placeholder="🔍 통합검색 (회사명, 모델명, >=100...)"
-                                    oninput="machQuery=this.value; machLimit=300; debouncedRun(renderMachBody)">
-                            </div>
-                            <button type="button" class="btn" onclick="resetMachFilters()">🔄 초기화</button>
-                        </div>
-                        ${filters.length > 0 ? `<div class="mob-filter-drawer${machFilterDrawerOpen ? ' open' : ''}" id="machFilterDrawer"><div class="alps-quick-wrap">${filterBtns}</div></div>` : ''}
-                    </div>
-                    <div class="${viewMode === 'card' ? 'cards-scroll' : 'alps-table-wrap'}" id="machBodyEl"></div>
-                </div>`;
-            renderMachBody();
+        function toggleMeetingSort() {
+            meetingSort = (meetingSort === 'due') ? 'no' : 'due';
+            const btn = document.getElementById('meetingSortBtn');
+            if (btn) btn.textContent = (meetingSort === 'due') ? '📅 납기순' : '🔢 번호순';
+            renderMeetingTable();
         }
-        function toggleMachFilter(c) {
-            const i = machFilters.indexOf(c);
-            if (i > -1) machFilters.splice(i, 1); else machFilters.push(c);
-            machLimit = 300;
-            renderMachShell();
+        function adjustMeetingFont(delta) {
+            const next = Math.max(0, Math.min(MEETING_SCALE_STEPS.length - 1, meetingScaleIdx + delta));
+            if (next === meetingScaleIdx) return;
+            meetingScaleIdx = next;
+            const ov = document.getElementById('meetingOverlay');
+            if (ov) ov.style.setProperty('--meeting-scale', String(MEETING_SCALE_STEPS[meetingScaleIdx]));
+            showToast(`🔤 회의화면 글자 크기: ${Math.round(MEETING_SCALE_STEPS[meetingScaleIdx] * 100)}%`);
         }
-        function renderMachBody() {
-            const box = document.getElementById('machBodyEl');
+        function renderMeetingChips() {
+            const box = document.getElementById('meetingSheetChips');
             if (!box) return;
-            const sObj = machineData[machSheet];
-            if (!sObj || !Array.isArray(sObj.rows)) { box.innerHTML = `<div class="empty-state" style="border:none;">등록된 데이터가 없습니다.</div>`; return; }
-
-            const headers = sObj.headers || [];
-            const compCol = headers.findIndex(h => String(h).includes('회사') || String(h).includes('제조사'));
-            const tonCol = headers.findIndex(h => String(h).includes('형체력') || String(h).includes('Ton'));
-            const matched = [];
-            for (const row of sObj.rows) {
-                if (!Array.isArray(row)) continue;
-                if (machFilters.length > 0 && compCol !== -1) {
-                    const cv = String(row[compCol] ?? '').trim();
-                    if (!machFilters.some(f => cv.includes(f))) continue;
-                }
-                let tonNum = null;
-                if (tonCol !== -1) {
-                    const m = String(row[tonCol] ?? '').replace(/,/g, '').match(/\d+(?:\.\d+)?/);
-                    if (m) tonNum = parseFloat(m[0]);
-                }
-                if (!matchSearchQuery(row.map(v => String(v ?? '')).join(' ').toLowerCase(), tonNum, machQuery)) continue;
-                matched.push({ row, headers });
-            }
-            lastMachRows = matched;
-            document.getElementById('toolbarResultCount').textContent = `총 ${matched.length.toLocaleString()}건`;
-            if (matched.length === 0) { box.innerHTML = `<div class="empty-state" style="border:none;">검색 결과가 없습니다.</div>`; return; }
-
-            const slice = matched.slice(0, machLimit);
-            const moreBtn = (matched.length > machLimit)
-                ? `<div class="load-more-wrap"><button class="btn btn-blue" onclick="machLimit+=300; renderMachBody()">➕ 더 보기 (${slice.length} / ${matched.length}건)</button></div>` : '';
-
-            if (viewMode === 'card') {
-                const isM = machSheet === '성형기List';
-                box.innerHTML = `<div class="cards-wrap">${slice.map((it, idx) => {
-                    const r = it.row, h = it.headers;
-                    if (isM) {
-                        return `<div class="m-card" onclick="openMachDetail(${idx})">
-                            <div class="m-card-top"><span class="m-no">${escHtml(r[5] || '')} ${r[6] ? escHtml(r[6]) + 'T' : ''}</span><span class="m-sheet-tag">${escHtml(r[3] || '')} · ${escHtml(r[4] || '')}</span></div>
-                            <div class="m-model">${escHtml(r[7] || '-')}</div>
-                            <div class="m-meta">
-                                ${r[8] ? `<span>${escHtml(r[8])}</span>` : ''}
-                                ${(r[20] || r[21]) ? `<span>타이바 ${escHtml(r[20])}×${escHtml(r[21])}</span>` : ''}
-                                ${(r[26] || r[27]) ? `<span>금형두께 ${escHtml(r[26])}~${escHtml(r[27])}</span>` : ''}
-                            </div>
-                        </div>`;
-                    }
-                    return `<div class="m-card" onclick="openMachDetail(${idx})">
-                        <div class="m-card-top"><span class="m-no">${escHtml(r[0] || '-')}</span><span class="m-sheet-tag">${escHtml(machSheet)}</span></div>
-                        ${r[1] ? `<div class="m-part">${escHtml(r[1])}</div>` : ''}
-                        <div class="m-meta">${h.slice(2, 7).map((cn, k) => r[k + 2] ? `<span><b>${escHtml(cn)}:</b> ${escHtml(r[k + 2])}</span>` : '').filter(Boolean).join('')}</div>
-                    </div>`;
-                }).join('')}</div>${moreBtn}`;
-            } else {
-                const head = '<tr>' + headers.map((h, ci) => `<th${ci === 0 ? ' class="col-sticky-0"' : ''}>${escHtml(h || '')}</th>`).join('') + '</tr>';
-                const body = slice.map((it, idx) => `<tr onclick="openMachDetail(${idx})">` + headers.map((_, ci) =>
-                    `<td${ci === 0 ? ' class="col-sticky-0"' : ''}>${escHtml(it.row[ci] ?? '')}</td>`
-                ).join('') + '</tr>').join('');
-                box.innerHTML = `<table class="alps-table"><thead>${head}</thead><tbody>${body}</tbody></table>${moreBtn}`;
-            }
+            const defs = [
+                ['신작', '신작'], ['수정', '수정'], ['cnc', 'CNC'], ['트리밍', '트리밍'], ['현장', '현장'], ['ALL', '전체']
+            ];
+            box.innerHTML = defs.map(([k, lbl]) =>
+                `<button type="button" class="meeting-chip${meetingSheetFilter === k ? ' active' : ''}" onclick="setMeetingSheetFilter('${k}')">${lbl}</button>`
+            ).join('');
+            const sortBtn = document.getElementById('meetingSortBtn');
+            if (sortBtn) sortBtn.textContent = (meetingSort === 'due') ? '📅 납기순' : '🔢 번호순';
         }
-        function openMachDetail(idx) {
-            const it = lastMachRows[idx];
+        function renderMeetingTable() {
+            const wrap = document.getElementById('meetingTableWrap');
+            if (!wrap) return;
+            const years = Object.keys(savedData).sort((a, b) => b.localeCompare(a));
+            // 최근 2개년(예: 2027, 2026) 대상으로 제작 진행중인 일정만 추출
+            const recentYears = years.slice(0, 2);
+            const items = [];
+
+            for (const yr of recentYears) {
+                const sheets = sortSheets(Object.keys(savedData[yr] || {}));
+                for (const sh of sheets) {
+                    const cat = getSheetCatKey(sh);
+                    if (meetingSheetFilter !== 'ALL' && cat !== meetingSheetFilter) continue;
+                    // '전체' 선택 시 신작금형LIST와 중복되는 현장금형LIST는 중복 제거
+                    if (meetingSheetFilter === 'ALL' && cat === '현장') continue;
+
+                    const rows = savedData[yr]?.[sh];
+                    if (!rows || rows.length <= 2) continue;
+                    const meta = detectSheetMeta(rows, sh);
+                    const isNew = sh.includes('신작');
+
+                    for (let r = 2; r < rows.length; r++) {
+                        const row = rows[r];
+                        if (!Array.isArray(row)) continue;
+                        const rawNo = String(row[0] ?? '').trim();
+                        if (!rawNo) continue; // 제작대기 제외 (제작 진행중인 일정만)
+                        const model = String(row[1] ?? '').trim();
+                        const part = String(row[meta.partCol] ?? '').trim();
+                        if (!model && !part) continue; // 빈 서식 행 제외
+
+                        const rowText = row.map(v => String(v ?? '').trim()).join(' ').trim();
+                        if (/보류|취소|중단|삭제/.test(rowText)) continue;
+
+                        const dueStr = (meta.dueCol >= 0) ? String(row[meta.dueCol] ?? '').trim() : '';
+                        const diffDays = parseDueDiffDays(dueStr);
+                        // 납기가 이미 지난 완료 건 제외 (오늘 이후 납기 또는 최근 연도 신규 납기 미지정 건만 진행중)
+                        if (diffDays !== null && diffDays < 0) continue;
+
+                        const wm = buildWorkSearchMeta(yr, rawNo, sh);
+                        let refInfo = null;
+                        if (isNew) {
+                            const pk = getPaddedNum(rawNo);
+                            if (pk && refDataMap[yr]?.[pk]) refInfo = refDataMap[yr][pk];
+                        }
+
+                        const sales = (meta.salesCol >= 0) ? String(row[meta.salesCol] || '').trim() : '';
+                        const workerRaw = (meta.workerCol >= 0 && meta.workerCol !== meta.salesCol) ? String(row[meta.workerCol] || '').trim() : '';
+                        const workerDisp = (refInfo && refInfo.worker && refInfo.worker !== workerRaw)
+                            ? (workerRaw ? `${workerRaw}(${refInfo.worker})` : refInfo.worker) : workerRaw;
+                        const cam = (meta.camCol >= 0 && meta.camCol !== meta.workerCol && meta.camCol !== meta.cadCol) ? String(row[meta.camCol] || '').trim() : '';
+                        const cad = (meta.cadCol >= 0 && meta.cadCol !== meta.workerCol) ? String(row[meta.cadCol] || '').trim() : '';
+                        const shrink = (meta.shrinkCol >= 0) ? String(row[meta.shrinkCol] || '').trim() : '';
+                        const resin = (meta.resinCol >= 0) ? String(row[meta.resinCol] || '').trim() : '';
+                        const orderer = (meta.ordererCol >= 0) ? String(row[meta.ordererCol] || '').trim() : '';
+                        const molder = (meta.molderCol >= 0) ? String(row[meta.molderCol] || '').trim() : '';
+                        const note = (meta.noteCol >= 0) ? String(row[meta.noteCol] || '').trim() : '';
+                        const refNote = (meta.refNoteCol >= 0) ? String(row[meta.refNoteCol] || '').trim() : '';
+
+                        const searchStr = (yr + '년 ' + sh + ' ' + wm.tokens + ' ' + rowText + ' ' + (refInfo ? (refInfo.worker + ' ' + refInfo.moldBase) : '')).toLowerCase();
+                        if (!matchSearchQuery(searchStr, wm.numInt, meetingQuery)) continue;
+
+                        items.push({
+                            year: yr, sheet: sh, row, meta, refInfo,
+                            workCode: wm.code, workExtra: wm.extra, numInt: wm.numInt || 0,
+                            model, part, dueStr, diffDays,
+                            sales, workerDisp, cam, cad,
+                            shrink, resin, orderer, molder, note, refNote
+                        });
+                    }
+                }
+            }
+
+            if (meetingSort === 'due') {
+                items.sort((a, b) => {
+                    const ad = (a.diffDays !== null) ? a.diffDays : 999999;
+                    const bd = (b.diffDays !== null) ? b.diffDays : 999999;
+                    if (ad !== bd) return ad - bd;
+                    return b.year.localeCompare(a.year) || (b.numInt - a.numInt);
+                });
+            } else {
+                items.sort((a, b) => b.year.localeCompare(a.year) || (b.numInt - a.numInt));
+            }
+
+            lastMeetingItems = items;
+            const cntBadge = document.getElementById('meetingCountBadge');
+            if (cntBadge) cntBadge.textContent = `${items.length}건`;
+
+            if (items.length === 0) {
+                wrap.innerHTML = `<div class="empty-state" style="border:none;">📋 현재 조건에 해당하는 제작 진행중 일정이 없습니다.</div>`;
+                return;
+            }
+
+            const isNarrow = window.innerWidth <= 900;
+            const wWork = isNarrow ? 80 : 90;
+            const wModel = isNarrow ? 90 : 112;
+            const stWork = `left:0px; width:${wWork}px; min-width:${wWork}px;`;
+            const stModel = `left:${wWork}px; width:${wModel}px; min-width:${wModel}px;`;
+
+            const head = `<tr>
+                <th class="m-col-fix" style="${stWork}">워크넘버</th>
+                <th class="m-col-fix m-col-fix-last" style="${stModel}">모델</th>
+                <th>품명</th>
+                <th>납기</th>
+                <th>메인텍 담당자</th>
+                <th>수축율</th>
+                <th>수지</th>
+                <th>발주처</th>
+                <th>사출처</th>
+                <th>특이사항</th>
+                <th>참고사항</th>
+            </tr>`;
+
+            const body = items.map((it, idx) => {
+                let dueCell = `<span class="due-pill none">미지정</span>`;
+                if (it.dueStr) {
+                    const dTag = (it.diffDays !== null) ? ` D-${it.diffDays}` : '';
+                    const cls = (it.diffDays !== null && it.diffDays <= 2) ? 'urgent' : ((it.diffDays !== null && it.diffDays <= 7) ? 'soon' : 'normal');
+                    dueCell = `<span class="due-pill ${cls}">${escHtml(it.dueStr)}${dTag}</span>`;
+                }
+                const staffTags = [
+                    it.sales ? `<span class="staff-tag"><b>영업</b>${escHtml(it.sales)}</span>` : '',
+                    it.workerDisp ? `<span class="staff-tag"><b>사상</b>${escHtml(it.workerDisp)}</span>` : '',
+                    it.cam ? `<span class="staff-tag"><b>CAM</b>${escHtml(it.cam)}</span>` : '',
+                    it.cad ? `<span class="staff-tag"><b>CAD</b>${escHtml(it.cad)}</span>` : ''
+                ].filter(Boolean).join('') || '<span style="color:#94a3b8;">-</span>';
+
+                return `<tr onclick="openMeetingDetail(${idx})">
+                    <td class="m-col-fix" style="${stWork} text-align:center;"><span class="m-work-badge">${escHtml(it.workCode)}</span></td>
+                    <td class="m-col-fix m-col-fix-last" style="${stModel} font-weight:800;">${escHtml(it.model || '-')}</td>
+                    <td class="m-part-cell">${escHtml(it.part || '-')}</td>
+                    <td style="text-align:center; white-space:nowrap;">${dueCell}</td>
+                    <td class="m-staff-cell">${staffTags}</td>
+                    <td style="text-align:center; white-space:nowrap;">${escHtml(it.shrink || '-')}</td>
+                    <td style="text-align:center; white-space:nowrap;">${escHtml(it.resin || '-')}</td>
+                    <td style="text-align:center; white-space:nowrap;">${escHtml(it.orderer || '-')}</td>
+                    <td style="text-align:center; white-space:nowrap;">${escHtml(it.molder || '-')}</td>
+                    <td class="m-wrap-cell">${escHtml(it.note || '-')}</td>
+                    <td class="m-wrap-cell">${escHtml(it.refNote || '-')}</td>
+                </tr>`;
+            }).join('');
+
+            wrap.innerHTML = `<table class="meeting-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+        }
+        function openMeetingDetail(idx) {
+            const it = lastMeetingItems[idx];
             if (!it) return;
-            const titleTxt = (machSheet === '성형기List')
-                ? `[사출기 제원] ${it.row[3] || ''} · ${it.row[5] || ''} ${it.row[6] ? it.row[6] + 'T' : ''} (${it.row[7] || ''})`
-                : `[${machSheet}] ${it.row[0] || ''} ${it.row[1] || ''}`;
-            document.getElementById('detailTitle').textContent = titleTxt.trim();
-            lastDetailText = titleTxt.trim();
-            // 사내 사출기/레진정보 원본과 동일한 3열 그리드 상세 팝업
-            const gridHtml = `<div class="mach-detail-grid">` + it.headers.map((h, c) => {
+            const noTxt = it.workCode || it.row[0];
+            document.getElementById('detailTitle').textContent = `[${it.year}년 ${it.sheet}] ${noTxt} · ${it.model}`;
+            lastDetailText = `${noTxt} ${it.model} ${it.part}`.trim();
+            let html = '';
+            for (let c = 0; c < it.meta.colCnt; c++) {
                 const v = String(it.row[c] ?? '').trim();
-                return `<div class="mach-grid-item"><div class="mach-grid-k">${escHtml(h || `열${c + 1}`)}</div><div class="mach-grid-v">${escHtml(v || '-')}</div></div>`;
-            }).join('') + `</div>`;
-            showDetailModal(gridHtml, '', true);
+                if (!v && c > 2) continue;
+                const valHtml = (c === 0)
+                    ? `<span class="m-work-badge">${escHtml(noTxt)}</span>`
+                    : escHtml(v || '-');
+                html += `<div class="detail-row"><div class="detail-k">${escHtml(it.meta.labels[c])}</div><div class="detail-v">${valHtml}</div></div>`;
+            }
+            if (it.refInfo && (it.refInfo.worker || it.refInfo.moldBase)) {
+                if (it.refInfo.worker) html += `<div class="detail-row"><div class="detail-k">사상 담당(참조)</div><div class="detail-v" style="color:#0d6efd;font-weight:bold;">${escHtml(it.refInfo.worker)}</div></div>`;
+                if (it.refInfo.moldBase) html += `<div class="detail-row"><div class="detail-k">M/B 가공업체</div><div class="detail-v" style="color:#15803d;font-weight:bold;">${escHtml(it.refInfo.moldBase)}</div></div>`;
+            }
+            showDetailModal(html);
         }
 
         // ==========================================
@@ -2215,7 +2466,14 @@
             if (!lastDetailText) return;
             navigator.clipboard?.writeText(lastDetailText).then(() => showToast('📋 복사되었습니다: ' + lastDetailText)).catch(() => {});
         }
-        window.addEventListener('keydown', e => { if (e.key === 'Escape') { closeImgZoom(); closeDetailModal(); } });
+        window.addEventListener('keydown', e => {
+            if (e.key !== 'Escape') return;
+            const zm = document.getElementById('imgZoomOverlay');
+            const dm = document.getElementById('detailModal');
+            if (zm && zm.style.display === 'flex') { closeImgZoom(); return; }
+            if (dm && dm.style.display === 'flex') { closeDetailModal(); return; }
+            if (meetingMode) exitMeetingMode();
+        });
 
         window.addEventListener('DOMContentLoaded', () => {
             loadSavedCardScale();
