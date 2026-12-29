@@ -391,6 +391,7 @@
             cursor: pointer; font-family: inherit; white-space: nowrap;
         }
         .meeting-mini-btn:hover { background: rgba(255,255,255,0.28); }
+        .meeting-mini-btn.active { background: #ffffff; color: #0f3d7a; border-color: #ffffff; }
         .meeting-exit-btn {
             width: 30px; height: 30px; padding: 0; flex-shrink: 0;
             display: inline-flex; align-items: center; justify-content: center;
@@ -404,17 +405,19 @@
         }
         table.meeting-table {
             border-collapse: separate; border-spacing: 0; width: 100%;
-            font-size: calc(13px * var(--meeting-scale)); margin: 0;
+            font-size: calc(12.5px * var(--meeting-scale)); margin: 0;
+            white-space: nowrap;
         }
         table.meeting-table thead th {
             position: sticky; top: 0; z-index: 20;
             background: #1e40af; color: #ffffff; font-weight: 800; text-align: center;
-            padding: 8px 8px; border-bottom: 2px solid #1e3a8a; border-right: 1px solid #3b63c4;
-            white-space: nowrap;
+            padding: 7px 6px; border-bottom: 2px solid #1e3a8a; border-right: 1px solid #3b63c4;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
         table.meeting-table tbody td {
-            padding: 7px 8px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;
-            vertical-align: middle; color: #0f172a; line-height: 1.35;
+            padding: 6px 7px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;
+            vertical-align: middle; color: #0f172a; line-height: 1.3;
+            white-space: nowrap; overflow: hidden;
         }
         table.meeting-table tbody tr { cursor: pointer; }
         table.meeting-table tbody tr:nth-child(odd) td { background: #ffffff; }
@@ -423,12 +426,24 @@
         table.meeting-table .m-col-fix { position: sticky; z-index: 5; }
         table.meeting-table thead th.m-col-fix { z-index: 25; }
         table.meeting-table .m-col-fix-last { border-right: 2px solid #94a3b8 !important; box-shadow: 2px 0 4px rgba(15,23,42,0.08); }
-        table.meeting-table .m-wrap-cell { white-space: normal; word-break: break-word; min-width: 110px; max-width: 240px; text-align: left; }
-        table.meeting-table .m-part-cell { white-space: normal; word-break: break-word; min-width: 170px; max-width: 270px; font-weight: 700; text-align: left; }
-        table.meeting-table .m-staff-cell { white-space: normal; min-width: 155px; max-width: 230px; text-align: left; }
+        table.meeting-table .m-part-cell { font-weight: 700; text-align: left; }
+        table.meeting-table .m-staff-cell { text-align: left; }
+        table.meeting-table .m-note-cell { text-align: left; }
+        /* 화면 너비 맞춤 모드: 좌우 스크롤 없이 모든 11개 항목을 현재 기기 화면 너비(100%)에 맞춤 */
+        table.meeting-table.is-fit-width {
+            table-layout: fixed; width: 100% !important; min-width: 0 !important;
+            font-size: calc(clamp(9.5px, 1.35vw, 12.5px) * var(--meeting-scale));
+        }
+        table.meeting-table.is-fit-width thead th { padding: 6px 3px; font-size: 0.92em; }
+        table.meeting-table.is-fit-width tbody td { padding: 5px 4px; }
+        table.meeting-table.is-fit-width .m-work-badge,
+        table.meeting-table.is-fit-width .due-pill,
+        table.meeting-table.is-fit-width .staff-tag {
+            font-size: 0.88em; padding: 1px 4px;
+        }
         .staff-tag {
-            display: inline-block; padding: 1px 6px; margin: 1px 2px; border-radius: 4px;
-            background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 0.86em; color: #1e293b; white-space: nowrap;
+            display: inline-block; padding: 1px 5px; margin: 0 3px 0 0; border-radius: 4px;
+            background: #f1f5f9; border: 1px solid #cbd5e1; font-size: 0.88em; color: #1e293b; white-space: nowrap;
         }
         .staff-tag b { color: #0056b3; margin-right: 2px; }
         .due-pill {
@@ -840,6 +855,7 @@
             <div class="meeting-bar-right">
                 <input type="text" class="meeting-search" id="meetingSearchInp" placeholder="🔍 회의 내 검색..."
                     oninput="meetingQuery=this.value; debouncedRun(renderMeetingTable)">
+                <button type="button" class="meeting-mini-btn" id="meetingFitBtn" onclick="toggleMeetingFitWidth()" title="현재 화면 너비에 모든 항목 맞추기 전환">↔ 화면맞춤</button>
                 <button type="button" class="meeting-mini-btn" id="meetingSortBtn" onclick="toggleMeetingSort()" title="정렬 전환">📅 납기순</button>
                 <button type="button" class="meeting-mini-btn" onclick="adjustMeetingFont(-1)" title="글자 작게">가-</button>
                 <button type="button" class="meeting-mini-btn" onclick="adjustMeetingFont(1)" title="글자 크게">가+</button>
@@ -927,6 +943,7 @@
         let meetingMode = false;
         let meetingSheetFilter = '신작'; // '신작' | '수정' | 'cnc' | '트리밍' | '현장' | 'ALL'
         let meetingSort = 'due';         // 'due' | 'no'
+        let meetingFitWidth = false;     // false: 기본 너비(3열 고정+좌우스크롤), true: 현재 화면 너비 100% 맞춤
         let meetingQuery = '';
         const MEETING_SCALE_STEPS = [0.85, 1.0, 1.15, 1.3, 1.45];
         let meetingScaleIdx = 1;
@@ -1344,9 +1361,9 @@
             if (workerCol === -1) workerCol = (cadCol !== -1) ? cadCol : (camCol !== -1 ? camCol : salesCol);
             return { colCnt, labels, r0, r1, partCol, orderCol, dueCol, salesCol, workerCol, camCol, cadCol, refNoteCol, ordererCol, molderCol, noteCol, shrinkCol, resinCol };
         }
-        // 표의 폭을 넘는 긴 품명에만 부드러운 글자 슬라이딩 애니메이션 자동 적용
-        function applyPartNameMarquee() {
-            const clips = document.querySelectorAll('#listBodyEl .part-clip');
+        // 표의 폭을 넘는 긴 텍스트 셀(제작리스트 품명 · 아침회의 모델/품명/담당자 등)에 부드러운 좌우 슬라이딩 자동 적용
+        function applyMarqueeIn(rootSelector) {
+            const clips = document.querySelectorAll(`${rootSelector} .part-clip`);
             clips.forEach(clip => {
                 const inner = clip.firstElementChild;
                 if (!inner) return;
@@ -1354,14 +1371,21 @@
                 const overflow = inner.scrollWidth - clip.clientWidth;
                 if (overflow > 3) {
                     const dist = -(overflow + 12);
-                    const dur = Math.max(5.5, Math.min(18, (overflow / 26) + 4.2));
+                    const dur = Math.max(5.0, Math.min(18, (overflow / 26) + 4.0));
                     inner.style.setProperty('--slide-dist', dist + 'px');
                     inner.style.setProperty('--slide-dur', dur.toFixed(1) + 's');
                     inner.classList.add('is-sliding');
                 }
             });
         }
-        window.addEventListener('resize', () => { debouncedRun(applyPartNameMarquee); });
+        function applyPartNameMarquee() { applyMarqueeIn('#listBodyEl'); }
+        function applyMeetingMarquee() { applyMarqueeIn('#meetingTableWrap'); }
+        window.addEventListener('resize', () => {
+            debouncedRun(() => {
+                applyPartNameMarquee();
+                if (meetingMode) renderMeetingTable();
+            });
+        });
         function parseDueDiffDays(rawDate) {
             const m = String(rawDate ?? '').trim().match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/);
             if (!m) return null;
@@ -2264,12 +2288,25 @@
             if (btn) btn.textContent = (meetingSort === 'due') ? '📅 납기순' : '🔢 번호순';
             renderMeetingTable();
         }
+        function toggleMeetingFitWidth() {
+            meetingFitWidth = !meetingFitWidth;
+            updateMeetingFitBtn();
+            renderMeetingTable();
+            showToast(meetingFitWidth ? '↔ 화면 너비 맞춤 모드 (좌우 스크롤 없음)' : '↔ 기본 너비 모드 (워크넘버·모델·품명 3열 고정)');
+        }
+        function updateMeetingFitBtn() {
+            const btn = document.getElementById('meetingFitBtn');
+            if (!btn) return;
+            btn.classList.toggle('active', meetingFitWidth);
+            btn.textContent = meetingFitWidth ? '↔ 기본너비' : '↔ 화면맞춤';
+        }
         function adjustMeetingFont(delta) {
             const next = Math.max(0, Math.min(MEETING_SCALE_STEPS.length - 1, meetingScaleIdx + delta));
             if (next === meetingScaleIdx) return;
             meetingScaleIdx = next;
             const ov = document.getElementById('meetingOverlay');
             if (ov) ov.style.setProperty('--meeting-scale', String(MEETING_SCALE_STEPS[meetingScaleIdx]));
+            requestAnimationFrame(applyMeetingMarquee);
             showToast(`🔤 회의화면 글자 크기: ${Math.round(MEETING_SCALE_STEPS[meetingScaleIdx] * 100)}%`);
         }
         function renderMeetingChips() {
@@ -2283,6 +2320,7 @@
             ).join('');
             const sortBtn = document.getElementById('meetingSortBtn');
             if (sortBtn) sortBtn.textContent = (meetingSort === 'due') ? '📅 납기순' : '🔢 번호순';
+            updateMeetingFitBtn();
         }
         function renderMeetingTable() {
             const wrap = document.getElementById('meetingTableWrap');
@@ -2377,23 +2415,52 @@
             }
 
             const isNarrow = window.innerWidth <= 900;
-            const wWork = isNarrow ? 80 : 90;
-            const wModel = isNarrow ? 90 : 112;
-            const stWork = `left:0px; width:${wWork}px; min-width:${wWork}px;`;
-            const stModel = `left:${wWork}px; width:${wModel}px; min-width:${wModel}px;`;
+            // 기본 너비: 모델 20% 축소(72/90px), 품명은 줄인 모델 너비의 2배(144/180px) 고정 + 워크넘버·모델·품명 3열 고정
+            const wWork = isNarrow ? 74 : 84;
+            const wModel = isNarrow ? 72 : 90;
+            const wPart = wModel * 2;
+            const wStaff = isNarrow ? 150 : 175;
+            const wNote = isNarrow ? 130 : 155;
+            const wRef = isNarrow ? 130 : 155;
+
+            const slideWrap = (innerHtml) => `<div class="part-clip"><span class="part-inner">${innerHtml}</span></div>`;
+
+            let colgroupHtml = '';
+            let thWorkCls = '', thWorkSt = '', thModelCls = '', thModelSt = '', thPartCls = '', thPartSt = '';
+            let tdStaffSt = '', tdNoteSt = '', tdRefSt = '';
+
+            if (meetingFitWidth) {
+                // 화면 너비 맞춤 모드: 11개 컬럼 합계 100% (품명 17% = 모델 8.5%의 정확히 2배)
+                colgroupHtml = `<colgroup>
+                    <col style="width:10%"><col style="width:8.5%"><col style="width:17%">
+                    <col style="width:9.5%"><col style="width:13.5%"><col style="width:5.5%">
+                    <col style="width:6.5%"><col style="width:7%"><col style="width:7%">
+                    <col style="width:7.75%"><col style="width:7.75%">
+                </colgroup>`;
+            } else {
+                thWorkCls = 'm-col-fix';
+                thWorkSt = `left:0px; width:${wWork}px; min-width:${wWork}px; max-width:${wWork}px;`;
+                thModelCls = 'm-col-fix';
+                thModelSt = `left:${wWork}px; width:${wModel}px; min-width:${wModel}px; max-width:${wModel}px;`;
+                thPartCls = 'm-col-fix m-col-fix-last';
+                thPartSt = `left:${wWork + wModel}px; width:${wPart}px; min-width:${wPart}px; max-width:${wPart}px;`;
+                tdStaffSt = `width:${wStaff}px; min-width:${wStaff}px; max-width:${wStaff}px;`;
+                tdNoteSt = `width:${wNote}px; min-width:${wNote}px; max-width:${wNote}px;`;
+                tdRefSt = `width:${wRef}px; min-width:${wRef}px; max-width:${wRef}px;`;
+            }
 
             const head = `<tr>
-                <th class="m-col-fix" style="${stWork}">워크넘버</th>
-                <th class="m-col-fix m-col-fix-last" style="${stModel}">모델</th>
-                <th>품명</th>
+                <th class="${thWorkCls}" style="${thWorkSt}">워크넘버</th>
+                <th class="${thModelCls}" style="${thModelSt}">모델</th>
+                <th class="${thPartCls}" style="${thPartSt}">품명</th>
                 <th>납기</th>
-                <th>메인텍 담당자</th>
+                <th style="${tdStaffSt}">메인텍 담당자</th>
                 <th>수축율</th>
                 <th>수지</th>
                 <th>발주처</th>
                 <th>사출처</th>
-                <th>특이사항</th>
-                <th>참고사항</th>
+                <th style="${tdNoteSt}">특이사항</th>
+                <th style="${tdRefSt}">참고사항</th>
             </tr>`;
 
             const body = items.map((it, idx) => {
@@ -2410,22 +2477,26 @@
                     it.cad ? `<span class="staff-tag"><b>CAD</b>${escHtml(it.cad)}</span>` : ''
                 ].filter(Boolean).join('') || '<span style="color:#94a3b8;">-</span>';
 
+                const workHtml = `<span class="m-work-badge">${escHtml(it.workCode)}</span>`;
+                const fitCell = (html) => meetingFitWidth ? slideWrap(html) : html;
+
                 return `<tr onclick="openMeetingDetail(${idx})">
-                    <td class="m-col-fix" style="${stWork} text-align:center;"><span class="m-work-badge">${escHtml(it.workCode)}</span></td>
-                    <td class="m-col-fix m-col-fix-last" style="${stModel} font-weight:800;">${escHtml(it.model || '-')}</td>
-                    <td class="m-part-cell">${escHtml(it.part || '-')}</td>
-                    <td style="text-align:center; white-space:nowrap;">${dueCell}</td>
-                    <td class="m-staff-cell">${staffTags}</td>
-                    <td style="text-align:center; white-space:nowrap;">${escHtml(it.shrink || '-')}</td>
-                    <td style="text-align:center; white-space:nowrap;">${escHtml(it.resin || '-')}</td>
-                    <td style="text-align:center; white-space:nowrap;">${escHtml(it.orderer || '-')}</td>
-                    <td style="text-align:center; white-space:nowrap;">${escHtml(it.molder || '-')}</td>
-                    <td class="m-wrap-cell">${escHtml(it.note || '-')}</td>
-                    <td class="m-wrap-cell">${escHtml(it.refNote || '-')}</td>
+                    <td class="${thWorkCls}" style="${thWorkSt} text-align:center;">${fitCell(workHtml)}</td>
+                    <td class="${thModelCls}" style="${thModelSt} font-weight:800;">${slideWrap(escHtml(it.model || '-'))}</td>
+                    <td class="${thPartCls} m-part-cell" style="${thPartSt}">${slideWrap(escHtml(it.part || '-'))}</td>
+                    <td style="text-align:center;">${fitCell(dueCell)}</td>
+                    <td class="m-staff-cell" style="${tdStaffSt}">${slideWrap(staffTags)}</td>
+                    <td style="text-align:center;">${fitCell(escHtml(it.shrink || '-'))}</td>
+                    <td style="text-align:center;">${fitCell(escHtml(it.resin || '-'))}</td>
+                    <td style="text-align:center;">${fitCell(escHtml(it.orderer || '-'))}</td>
+                    <td style="text-align:center;">${fitCell(escHtml(it.molder || '-'))}</td>
+                    <td class="m-note-cell" style="${tdNoteSt}">${slideWrap(escHtml(it.note || '-'))}</td>
+                    <td class="m-note-cell" style="${tdRefSt}">${slideWrap(escHtml(it.refNote || '-'))}</td>
                 </tr>`;
             }).join('');
 
-            wrap.innerHTML = `<table class="meeting-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+            wrap.innerHTML = `<table class="meeting-table${meetingFitWidth ? ' is-fit-width' : ''}">${colgroupHtml}<thead>${head}</thead><tbody>${body}</tbody></table>`;
+            requestAnimationFrame(applyMeetingMarquee);
         }
         function openMeetingDetail(idx) {
             const it = lastMeetingItems[idx];
