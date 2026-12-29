@@ -411,6 +411,13 @@
             display: inline-block; padding: 2px 7px; border-radius: 10px;
             background: #fff1f2; border: 1px solid #fecdd3; color: #dc2626;
             font-size: calc(11.5px * var(--card-scale)); font-weight: 800;
+            white-space: nowrap;
+        }
+        table.main-table .m-work-badge, table.alps-table .m-work-badge {
+            font-size: 11px; padding: 1px 6px; letter-spacing: -0.2px;
+        }
+        .m-work-extra {
+            font-size: calc(10.5px * var(--card-scale)); color: #9f1239; font-weight: bold;
         }
         /* 공정사양서 제품 이미지 썸네일 (표 · 카드 · 상세) 및 확대 오버레이 */
         .part-thumb-cell { padding: 3px 6px !important; text-align: center; vertical-align: middle; }
@@ -497,16 +504,17 @@
         }
         #toast.show { opacity: 1; }
 
-        /* 모바일 반응형 (PC >900px는 사내 원본 그대로 100% 유지, 모바일 <=900px는 첫 화면부터 목록이 바로 보이도록 최적화) */
+        /* 모바일 반응형 (PC >1024px는 사내 원본 그대로 유지, 모바일 <=1024px/가로모드는 첫 화면부터 목록이 바로 보이도록 최적화) */
         .mob-only { display: none; }
         .mob-filter-drawer { display: contents; }
         .alps-mob-top { display: contents; }
+        .alps-search-row { display: contents; }
 
         @media (max-width: 1024px), (max-height: 540px) {
             :root {
-                --col-no-w: 48px;
-                --col-model-w: 88px;
-                --col-part-w: 220px;
+                --col-no-w: 78px;
+                --col-model-w: 86px;
+                --col-part-w: 215px;
             }
             html, body { height: auto !important; overflow-x: hidden; overflow-y: auto !important; }
             #appScreen { height: auto !important; min-height: 100vh; padding: 6px 8px 24px; overflow: visible !important; }
@@ -521,26 +529,39 @@
                 max-height: 76vh; overflow: auto; -webkit-overflow-scrolling: touch;
             }
 
-            /* 슬림 2단 헤더 (모바일 세로/가로 공간 최소화) */
+            /* 슬림 헤더 + 바타입 스마트폰 겹침 방지 2줄 툴바 (1줄: 메뉴탭 3등분, 2줄: 건수·글자·표보기·새로고침) */
             .alps-header { margin-bottom: 6px; border-radius: 8px; }
             .alps-header-top { display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; padding: 5px 10px; min-height: 36px; gap: 6px; }
-            .alps-brand { gap: 6px; }
-            .alps-brand-logo { height: 22px; }
-            .alps-brand-divider { height: 15px; }
-            .alps-page-title { font-size: 14px; }
+            .alps-brand { gap: 6px; min-width: 0; }
+            .alps-brand-logo { height: 22px; flex-shrink: 0; }
+            .alps-brand-divider { height: 15px; flex-shrink: 0; }
+            .alps-page-title { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             .alps-header-center { display: none; }
             .alps-user-pill { display: none; }
-            .alps-logout-btn { padding: 4px 8px; font-size: 11px; }
-            .alps-toolbar { padding: 4px 8px; gap: 5px; min-height: auto; flex-wrap: nowrap; }
-            .alps-nav-tabs { flex: 1; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 2px; }
-            .alps-nav-tabs::-webkit-scrollbar { display: none; }
-            .alps-nav-tab { height: 27px; padding: 0 9px; font-size: 11.5px; flex-shrink: 0; }
-            .alps-toolbar-right { gap: 4px; flex-shrink: 0; }
+            .alps-logout-btn { padding: 4px 8px; font-size: 11px; flex-shrink: 0; }
+            .alps-toolbar {
+                padding: 5px 8px; gap: 5px; min-height: auto;
+                flex-direction: column; align-items: stretch; flex-wrap: nowrap;
+            }
+            .alps-nav-tabs {
+                width: 100%; display: flex; flex: none; flex-wrap: nowrap;
+                padding: 2px; gap: 2px; overflow: visible;
+            }
+            .alps-nav-tab {
+                flex: 1 1 0; min-width: 0; height: 30px; padding: 0 4px;
+                font-size: 12px; text-align: center; justify-content: center;
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            }
+            .alps-toolbar-right {
+                width: 100%; display: flex; align-items: center; justify-content: flex-end;
+                gap: 4px; margin-left: 0; flex-wrap: wrap;
+            }
+            #toolbarResultCount { display: inline-block !important; margin-right: auto !important; font-size: 11.5px !important; white-space: nowrap; }
             .alps-tool-btn { height: 27px; padding: 0 7px; font-size: 11.5px; }
             .font-ctrl { height: 27px; }
             .font-ctrl button { padding: 1px 5px; font-size: 11.5px; }
             .font-ctrl span { font-size: 10.5px; min-width: 30px; }
-            #btnPrintTop, #toolbarResultCount, #btnSidebarToggle { display: none !important; }
+            #btnPrintTop, #btnSidebarToggle { display: none !important; }
 
             /* 통합 제작리스트 모바일 세로·가로: 2줄(연도·시트·필터토글 + 검색창)만 기본 노출, 좌측 사이드바는 접이식 필터로 통합 */
             .sidebar { display: none !important; }
@@ -551,6 +572,7 @@
                 height: 30px; padding: 0 9px; border: 1px solid #0056b3; border-radius: 5px;
                 background: #eef6ff; color: #0056b3; font-size: 12px; font-weight: bold;
                 cursor: pointer; white-space: nowrap; flex-shrink: 0; font-family: inherit;
+                display: inline-flex; align-items: center; justify-content: center; gap: 3px;
             }
             .mob-filter-btn.open { background: #0056b3; color: #fff; }
             .search-bar { gap: 5px; margin-bottom: 5px; flex-wrap: nowrap; }
@@ -561,29 +583,26 @@
             .mob-filter-drawer {
                 display: none;
                 background: #f8fafc; border: 1px solid #dbe2ea; border-radius: 6px;
-                padding: 8px; margin-bottom: 8px; flex-direction: column; gap: 7px;
+                padding: 8px; margin-bottom: 6px; flex-direction: column; gap: 7px;
+                max-height: 44vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
             }
             .mob-filter-drawer.open { display: flex; }
             .mob-filter-drawer .radio-group { display: inline-flex; flex-wrap: wrap; gap: 8px; font-size: 12px; padding: 4px 8px; }
             .mob-filter-drawer .filter-row { margin-bottom: 0; }
-            .mob-count-strip {
-                display: flex; justify-content: space-between; align-items: center;
-                font-size: 11.5px; color: #475569; font-weight: bold; margin-bottom: 5px; padding: 0 2px;
-            }
+            .mob-count-strip { display: none !important; }
 
-            /* ALPS 3개 탭 모바일: 1줄(선택+검색) + 1줄 가로 스와이프 필터 */
+            /* 공정사양서 · 사출기/레진정보 모바일: 통합 제작리스트와 동일한 2줄(선택+필터버튼 / 검색+초기화) + 접이식 필터 드로어 */
             .alps-filter-bar { gap: 5px; margin-bottom: 6px; padding: 0; flex-direction: column; align-items: stretch; }
-            .alps-mob-top { display: flex; gap: 6px; align-items: center; width: 100%; order: 1; }
-            .alps-quick-wrap { order: 2; }
-            .alps-year-select { min-width: 98px; max-width: 140px; height: 30px; font-size: 12px; flex-shrink: 0; }
+            .alps-mob-top { display: flex; gap: 5px; align-items: center; width: 100%; }
+            .alps-mob-top .alps-year-select { flex: 1; min-width: 0; max-width: none; height: 30px; font-size: 12px; }
+            .alps-search-row { display: flex; gap: 5px; align-items: center; width: 100%; }
             .alps-search-wrap { flex: 1; min-width: 0; }
             .alps-search-input { width: 100%; height: 30px; font-size: 12.5px; }
-            .alps-quick-wrap {
-                flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch;
-                padding-bottom: 2px; scrollbar-width: none;
+            .alps-search-row .btn { height: 30px; padding: 0 8px; font-size: 12px; flex-shrink: 0; }
+            .alps-filter-bar .alps-quick-wrap {
+                flex-wrap: wrap !important; overflow: visible !important; gap: 5px;
             }
-            .alps-quick-wrap::-webkit-scrollbar { display: none; }
-            .alps-quick-wrap .q-filter { flex-shrink: 0; padding: 3px 10px; font-size: 11.5px; }
+            .alps-quick-wrap .q-filter { padding: 4px 10px; font-size: 11.5px; }
 
             .cards-wrap { grid-template-columns: 1fr; gap: 8px; }
             .m-card { padding: 11px 12px; }
@@ -591,12 +610,16 @@
             .scroll-fab-wrap { right: 10px; bottom: 12px; }
             .scroll-fab { width: 32px; height: 32px; font-size: 13px; }
         }
-        /* 스마트폰 가로모드(높이 <=500px) 초슬림 헤더로 표 영역 극대화 */
+        /* 스마트폰 가로모드(높이 <=500px) 초슬림 1줄 툴바로 표 영역 극대화 */
         @media (max-height: 500px) {
             .alps-header-top { display: none !important; }
+            .alps-toolbar { flex-direction: row !important; align-items: center !important; padding: 4px 8px; gap: 6px; }
+            .alps-nav-tabs { width: auto !important; flex: 0 1 auto !important; }
+            .alps-nav-tab { flex: 0 0 auto !important; height: 27px; padding: 0 9px; font-size: 11.5px; }
+            .alps-toolbar-right { width: auto !important; margin-left: auto !important; flex-wrap: nowrap !important; }
+            #toolbarResultCount { display: none !important; }
             .list-layout { padding: 5px 6px; }
             .list-table-wrap:not(.is-card-mode), .alps-table-wrap:not(.is-card-mode) { max-height: calc(100vh - 115px); }
-            .mob-count-strip { display: none !important; }
         }
         @media (max-width: 560px) {
             .mach-detail-grid { grid-template-columns: 1fr; }
@@ -739,9 +762,8 @@
         let lastDetailText = '';
         let searchTimer = null;
 
-        // 탭 1 (통합 제작리스트) 상태 - 사내 원본처럼 복수 연도/시트 체크 지원
+        // 탭 1 (통합 제작리스트) 상태 - 검색어 입력 시 전체 연도·시트 통합검색 기본 적용
         let listCheckedKeys = new Set(); // "2026||신작금형LIST"
-        let listScope = 'single';        // 'single' | 'global'
         let listProgress = 'all';        // 'all' | 'progress' | 'waiting'
         let listRedOnly = false;
         let listActiveClients = [];
@@ -750,25 +772,21 @@
         let lastListFlatRows = [];
         let mobFilterDrawerOpen = false;
 
-        // 탭 2 (ALPS 대시보드) 상태
-        let dashYear = '';
-        let dashItemFilter = 'ALL';
-        let dashQuery = '';
-        let lastDashRows = [];
-
-        // 탭 3 (공정사양서) 상태
+        // 탭 2 (공정사양서) 상태
         let specYear = '';
         let specItemFilter = 'ALL';
         let specUnverifiedOnly = false;
         let specQuery = '';
         let lastSpecRows = [];
+        let specFilterDrawerOpen = false;
 
-        // 탭 4 (사출기/레진정보) 상태
+        // 탭 3 (사출기/레진정보) 상태
         let machSheet = '';
         let machFilters = [];
         let machQuery = '';
         let machLimit = 300;
         let lastMachRows = [];
+        let machFilterDrawerOpen = false;
 
         function showToast(msg) {
             const el = document.getElementById('toast');
@@ -1090,6 +1108,50 @@
         }
 
         // ==========================================================
+        // 🏷️ 공통 Work No. 포맷 통일 (예: 26년 5400 -> 26MT5400, 27년 1 -> 27MT0001)
+        // ==========================================================
+        function getSheetWorkCode(sheetName) {
+            const cat = getSheetCatKey(sheetName);
+            if (cat === '수정') return 'ST';
+            if (cat === 'cnc') return 'CJ';
+            if (cat === '트리밍') return 'MJ';
+            return 'MT';
+        }
+        function buildWorkSearchMeta(year, rawNo, sheetName) {
+            const s = String(rawNo ?? '').trim();
+            if (!s) return { code: '', extra: '', numInt: null, tokens: '' };
+            const yy = String(year || '').slice(-2) || '00';
+            const prefix = sheetName ? getSheetWorkCode(sheetName) : 'MT';
+            let code = s, extra = '', numStr = '';
+
+            const mCode = s.match(/^(\d{2})([A-Za-z]{2})(\d+)(.*)$/);
+            if (mCode) {
+                numStr = mCode[3];
+                code = `${mCode[1]}${mCode[2].toUpperCase()}${numStr.padStart(4, '0')}`;
+                extra = (mCode[4] || '').trim();
+            } else {
+                const mNum = s.match(/^(\d+)(.*)$/);
+                if (mNum) {
+                    numStr = mNum[1];
+                    code = `${yy}${prefix}${numStr.padStart(4, '0')}`;
+                    extra = (mNum[2] || '').trim();
+                } else {
+                    const mAny = s.match(/(\d+)/);
+                    if (mAny) {
+                        numStr = mAny[1];
+                        code = `${yy}${prefix}${numStr.padStart(4, '0')}`;
+                        extra = s.replace(mAny[0], '').trim();
+                    }
+                }
+            }
+            const numInt = numStr ? parseInt(numStr, 10) : null;
+            const numNoPad = (numInt !== null && !isNaN(numInt)) ? String(numInt) : '';
+            const numPad4 = numNoPad ? numNoPad.padStart(4, '0') : '';
+            const tokens = [s, code, numStr, numNoPad, numPad4, extra].filter(Boolean).join(' ');
+            return { code, extra, numInt, tokens };
+        }
+
+        // ==========================================================
         // 📋 탭 1: 메인텍 통합 제작리스트 (사내 원본 그대로)
         // ==========================================================
         function getPaddedNum(raw) {
@@ -1163,7 +1225,6 @@
         function getMobActiveFilterCount() {
             let c = listActiveClients.length;
             if (listProgress !== 'all') c++;
-            if (listScope === 'global') c++;
             if (listRedOnly) c++;
             return c;
         }
@@ -1234,11 +1295,7 @@
                                 <label><input type="radio" name="extProg" value="progress" ${listProgress === 'progress' ? 'checked' : ''} onchange="listProgress='progress'; renderListBody()"> ⏳ 진행중</label>
                                 <label><input type="radio" name="extProg" value="waiting" ${listProgress === 'waiting' ? 'checked' : ''} onchange="listProgress='waiting'; renderListBody()"> 🟡 제작대기</label>
                             </div>
-                            <div class="radio-group" style="background-color:#e8f4f8; border-color:#b8daff;">
-                                <label style="color:#0056b3; font-weight:bold;"><input type="radio" name="extScope" value="single" ${listScope === 'single' ? 'checked' : ''} onchange="listScope='single'; renderListBody()"> 📄 단일 검색</label>
-                                <label style="color:#856404; font-weight:bold;"><input type="radio" name="extScope" value="global" ${listScope === 'global' ? 'checked' : ''} onchange="listScope='global'; renderListBody()"> 🌐 통합 검색</label>
-                            </div>
-                            <input type="text" id="listSearchInp" value="${escAttr(listQuery)}" placeholder="🔍 검색 (예: >3000 알프스, 띄어쓰기 AND)"
+                            <input type="text" id="listSearchInp" value="${escAttr(listQuery)}" placeholder="🔍 통합검색 (26MT5400, 5400, 모델, 품명, 업체...)"
                                 oninput="listQuery=this.value; listLimit=300; debouncedRun(renderListBody)">
                             <button class="btn" onclick="resetListFilters()">🔄 초기화</button>
                         </div>
@@ -1248,10 +1305,6 @@
                                     <label><input type="radio" name="extProgM" value="all" ${listProgress === 'all' ? 'checked' : ''} onchange="listProgress='all'; renderListShell()"> 전체</label>
                                     <label><input type="radio" name="extProgM" value="progress" ${listProgress === 'progress' ? 'checked' : ''} onchange="listProgress='progress'; renderListShell()"> 진행중</label>
                                     <label><input type="radio" name="extProgM" value="waiting" ${listProgress === 'waiting' ? 'checked' : ''} onchange="listProgress='waiting'; renderListShell()"> 제작대기</label>
-                                </div>
-                                <div class="radio-group" style="background:#e8f4f8; border-color:#b8daff;">
-                                    <label style="color:#0056b3;font-weight:bold;"><input type="radio" name="extScopeM" value="single" ${listScope === 'single' ? 'checked' : ''} onchange="listScope='single'; renderListShell()"> 단일</label>
-                                    <label style="color:#856404;font-weight:bold;"><input type="radio" name="extScopeM" value="global" ${listScope === 'global' ? 'checked' : ''} onchange="listScope='global'; renderListShell()"> 통합검색</label>
                                 </div>
                             </div>
                             <div class="filter-row" id="clientFiltersEl"></div>
@@ -1356,24 +1409,10 @@
         function renderListQuickFilters() {
             const el = document.getElementById('quickFiltersEl');
             if (!el) return;
-            const years = Object.keys(savedData).sort((a, b) => b.localeCompare(a)).slice(0, 5);
-            const activeYears = new Set(Array.from(listCheckedKeys).map(k => k.split('||')[0]));
-            el.innerHTML = `<span style="font-size:12px; font-weight:bold; color:#0056b3; margin-right:2px;">📅 빠른연도:</span>` +
-                years.map(y => `<button type="button" class="q-filter${activeYears.has(y) ? ' active' : ''}" onclick="toggleQuickYear('${escAttr(y)}')">${escHtml(y)}년</button>`).join('') +
-                `<button type="button" class="q-filter q-filter-red${listRedOnly ? ' active' : ''}" onclick="listRedOnly=!listRedOnly; renderListQuickFilters(); renderListBody()">🔴 보류/취소만</button>`;
-        }
-        function toggleQuickYear(y) {
-            const hasY = Array.from(listCheckedKeys).some(k => k.startsWith(y + '||'));
-            if (hasY) {
-                for (const k of Array.from(listCheckedKeys)) if (k.startsWith(y + '||')) listCheckedKeys.delete(k);
-            } else {
-                const pick = sortSheets(Object.keys(savedData[y] || {})).find(s => getSheetCatKey(s) === '신작') || Object.keys(savedData[y] || {})[0];
-                if (pick) listCheckedKeys.add(`${y}||${pick}`);
-            }
-            renderListSidebar(); renderListQuickFilters(); renderListBody();
+            el.innerHTML = `<button type="button" class="q-filter q-filter-red${listRedOnly ? ' active' : ''}" onclick="listRedOnly=!listRedOnly; renderListQuickFilters(); updateMobFilterBtnLabel(); renderListBody()">🔴 보류/취소만</button>`;
         }
         function resetListFilters() {
-            listQuery = ''; listProgress = 'all'; listScope = 'single'; listRedOnly = false; listActiveClients = []; listLimit = 300;
+            listQuery = ''; listProgress = 'all'; listRedOnly = false; listActiveClients = []; listLimit = 300;
             applyDefaultListSelection();
             renderListShell();
         }
@@ -1381,8 +1420,8 @@
         function renderListBody() {
             const wrap = document.getElementById('listBodyEl');
             if (!wrap) return;
-            // 통합 검색 모드 + 검색어/양산처 필터가 있으면 전체 연도·시트 스캔
-            const useGlobal = (listScope === 'global' && (listQuery.trim() !== '' || listActiveClients.length > 0 || listRedOnly));
+            // 검색어를 입력하면 자동으로 전체 연도·시트 통합검색 적용 (비어있으면 선택한 연도·시트 표시)
+            const useGlobal = (listQuery.trim() !== '');
             const targetPairs = [];
             const years = Object.keys(savedData).sort((a, b) => b.localeCompare(a));
             for (const y of years) {
@@ -1408,7 +1447,7 @@
                     if (!rowText) continue;
                     const rawNo = String(row[0] ?? '').trim();
                     const isWait = (rawNo === '');
-                    const numNo = /^\d+$/.test(rawNo) ? parseInt(rawNo, 10) : null;
+                    const wm = buildWorkSearchMeta(pair.year, rawNo, pair.sheet);
                     const isRed = /보류|취소|중단|삭제/.test(rowText);
                     const dueStr = (meta.dueCol >= 0) ? String(row[meta.dueCol] ?? '').trim() : '';
                     const diffDays = parseDueDiffDays(dueStr);
@@ -1422,12 +1461,12 @@
                         const pk = getPaddedNum(rawNo);
                         if (pk && refDataMap[pair.year]?.[pk]) refInfo = refDataMap[pair.year][pk];
                     }
-                    const fullText = (pair.year + '년 ' + rowText + ' ' + (refInfo ? (refInfo.worker + ' ' + refInfo.moldBase) : '')).toLowerCase();
+                    const fullText = (pair.year + '년 ' + wm.tokens + ' ' + rowText + ' ' + (refInfo ? (refInfo.worker + ' ' + refInfo.moldBase) : '')).toLowerCase();
                     if (listActiveClients.length > 0 && !listActiveClients.some(c => fullText.includes(c.toLowerCase()))) continue;
-                    if (!matchSearchQuery(fullText, numNo, listQuery)) continue;
+                    if (!matchSearchQuery(fullText, wm.numInt, listQuery)) continue;
 
                     const flatIdx = lastListFlatRows.length;
-                    const item = { flatIdx, year: pair.year, sheet: pair.sheet, row, meta, isWait, isRed, diffDays, dueStr, refInfo };
+                    const item = { flatIdx, year: pair.year, sheet: pair.sheet, row, meta, isWait, workCode: wm.code, workExtra: wm.extra, isRed, diffDays, dueStr, refInfo };
                     lastListFlatRows.push(item);
                     matched.push(item);
                 }
@@ -1442,7 +1481,7 @@
             if (mobStrip && mobStrip.firstElementChild) mobStrip.firstElementChild.textContent = `📋 총 ${totalMatched.toLocaleString()}건`;
             updateMobFilterBtnLabel();
             if (totalMatched === 0) {
-                wrap.innerHTML = `<div class="empty-state" style="border:none;">🔍 조건에 맞는 제작리스트 항목이 없습니다. (좌측 목록에서 연도/시트를 선택하거나 검색어를 확인해 주세요)</div>`;
+                wrap.innerHTML = `<div class="empty-state" style="border:none;">🔍 조건에 맞는 제작리스트 항목이 없습니다. (연도/시트 선택 또는 검색어를 확인해 주세요)</div>`;
                 return;
             }
 
@@ -1457,7 +1496,9 @@
                     ? `<div class="load-more-wrap"><button class="btn btn-blue" onclick="listLimit+=300; renderListBody()">➕ 더 보기 (${cards.length} / ${orderedCards.length}건)</button></div>` : '';
                 wrap.innerHTML = `<div class="cards-scroll" style="padding:8px;"><div class="cards-wrap">${cards.map(it => {
                     const m = it.meta;
-                    const noBadge = it.isWait ? `<span class="badge-wait">제작대기</span>` : `<span class="m-no">#${escHtml(it.row[0])}</span>`;
+                    const noBadge = it.isWait
+                        ? `<span class="badge-wait">제작대기</span>`
+                        : `<span class="m-work-badge">${escHtml(it.workCode || it.row[0])}</span>${it.workExtra ? ` <span class="m-work-extra">${escHtml(it.workExtra)}</span>` : ''}`;
                     const ord = (m.orderCol >= 0) ? String(it.row[m.orderCol] || '').trim() : '';
                     const sales = (m.salesCol >= 0) ? String(it.row[m.salesCol] || '').trim() : '';
                     const workerRaw = (m.workerCol >= 0 && m.workerCol !== m.salesCol) ? String(it.row[m.workerCol] || '').trim() : '';
@@ -1490,10 +1531,10 @@
                 return;
             }
 
-            // PC / 가로 표 보기: 번호·모델·품명(모델 2.5배 고정 + 폭 초과 시 자동 슬라이딩) 고정 + 최신 연도(2027) 먼저 표시!
+            // PC / 가로 표 보기: 번호(통일 Work No.)·모델·품명(모델 2.5배 고정 + 폭 초과 시 자동 슬라이딩) 고정 + 최신 연도(2027) 먼저 표시!
             const isCompactView = (window.innerWidth <= 1024 || window.innerHeight <= 540);
-            const wNo = isCompactView ? 48 : 56;
-            const wModel = isCompactView ? 88 : 108;
+            const wNo = isCompactView ? 78 : 88;
+            const wModel = isCompactView ? 86 : 106;
             const wPart = Math.round(wModel * 2.5); // 모델 너비의 2.5배 고정!
             const wMid = isCompactView ? 72 : 84;
 
@@ -1563,7 +1604,11 @@
                         const fm = getFixMeta(c);
                         let cls = fm.cls;
                         let st = fm.style;
-                        if (c === 0 && it.isWait) cellHtml = `<span class="badge-wait">제작대기</span>`;
+                        if (c === 0) {
+                            cellHtml = it.isWait
+                                ? `<span class="badge-wait">제작대기</span>`
+                                : `<span class="m-work-badge" title="${escAttr(it.workExtra || it.row[0] || '')}">${escHtml(it.workCode || it.row[0])}</span>`;
+                        }
                         if (c === m.partCol) {
                             cellHtml = `<div class="part-clip"><span class="part-inner">${cellHtml}</span></div>`;
                         }
@@ -1607,14 +1652,17 @@
         function openListDetail(flatIdx) {
             const it = lastListFlatRows[flatIdx];
             if (!it) return;
-            const noTxt = it.isWait ? '제작대기' : `#${it.row[0]}`;
+            const noTxt = it.isWait ? '제작대기' : (it.workCode || it.row[0]);
             document.getElementById('detailTitle').textContent = `[${it.year}년 ${it.sheet}] ${noTxt} · ${it.row[1] || ''}`;
-            lastDetailText = `${it.row[0] || '제작대기'} ${it.row[1] || ''} ${it.row[it.meta.partCol] || ''}`.trim();
+            lastDetailText = `${noTxt} ${it.row[1] || ''} ${it.row[it.meta.partCol] || ''}`.trim();
             let html = '';
             for (let c = 0; c < it.meta.colCnt; c++) {
                 const v = String(it.row[c] ?? '').trim();
                 if (!v && c > 2) continue;
-                html += `<div class="detail-row"><div class="detail-k">${escHtml(it.meta.labels[c])}</div><div class="detail-v">${c === 0 && !v ? '<span class="badge-wait">제작대기</span>' : escHtml(v || '-')}</div></div>`;
+                const valHtml = (c === 0)
+                    ? (!v ? '<span class="badge-wait">제작대기</span>' : `<span class="m-work-badge">${escHtml(it.workCode || v)}</span>${it.workExtra ? ` <span class="m-work-extra">${escHtml(it.workExtra)}</span>` : ''}`)
+                    : escHtml(v || '-');
+                html += `<div class="detail-row"><div class="detail-k">${escHtml(it.meta.labels[c])}</div><div class="detail-v">${valHtml}</div></div>`;
             }
             if (it.refInfo && (it.refInfo.worker || it.refInfo.moldBase)) {
                 if (it.refInfo.worker) html += `<div class="detail-row"><div class="detail-k">사상 담당(참조)</div><div class="detail-v" style="color:#0d6efd;font-weight:bold;">${escHtml(it.refInfo.worker)}</div></div>`;
@@ -1757,30 +1805,65 @@
         }
         function toggleSpecUnverifiedFilter() {
             specUnverifiedOnly = !specUnverifiedOnly;
-            renderSpecBody();
+            renderSpecShell();
+        }
+        function getSpecActiveFilterCount() {
+            let c = 0;
+            if (specItemFilter !== 'ALL') c++;
+            if (specUnverifiedOnly) c++;
+            return c;
+        }
+        function toggleSpecFilterDrawer() {
+            specFilterDrawerOpen = !specFilterDrawerOpen;
+            const dr = document.getElementById('specFilterDrawer');
+            const btn = document.getElementById('specFilterToggleBtn');
+            if (dr) dr.classList.toggle('open', specFilterDrawerOpen);
+            if (btn) {
+                btn.classList.toggle('open', specFilterDrawerOpen);
+                const cnt = getSpecActiveFilterCount();
+                btn.textContent = `⚙️ 필터${cnt ? `(${cnt})` : ''} ${specFilterDrawerOpen ? '▴' : '▾'}`;
+            }
+        }
+        function resetSpecFilters() {
+            specQuery = ''; specItemFilter = 'ALL'; specUnverifiedOnly = false;
+            const years = Object.keys(alpsData.processByYear || {}).sort((a, b) => b.localeCompare(a));
+            specYear = years[0] || '';
+            renderSpecShell();
         }
         function renderSpecShell() {
             const ws = document.getElementById('workspaceArea');
             const years = Object.keys(alpsData.processByYear || {}).sort((a, b) => b.localeCompare(a));
-            if (!years.includes(specYear)) specYear = years[0] || '';
-            const items = getUniqueAlpsItems(specYear);
+            if (specYear !== 'ALL' && !years.includes(specYear)) specYear = years[0] || '';
+            const items = (specYear === 'ALL')
+                ? Array.from(new Set(years.flatMap(y => getUniqueAlpsItems(y)))).sort()
+                : getUniqueAlpsItems(specYear);
             if (specItemFilter !== 'ALL' && !items.includes(specItemFilter)) specItemFilter = 'ALL';
 
-            const yearOpts = years.map(y => `<option value="${escAttr(y)}"${specYear === y ? ' selected' : ''}>${escHtml(y)}년도</option>`).join('');
-            const itemBtns = [`<button type="button" class="q-filter${specItemFilter === 'ALL' ? ' active' : ''}" onclick="specItemFilter='ALL'; specUnverifiedOnly=false; renderSpecShell()">전체 보기</button>`]
-                .concat(items.map(w => `<button type="button" class="q-filter${specItemFilter === w ? ' active' : ''}" onclick="specItemFilter='${escAttr(w)}'; renderSpecShell()">${escHtml(w)}</button>`)).join('');
+            const yearOpts = (years.length > 1 ? `<option value="ALL"${specYear === 'ALL' ? ' selected' : ''}>전체 연도</option>` : '') +
+                years.map(y => `<option value="${escAttr(y)}"${specYear === y ? ' selected' : ''}>${escHtml(y)}년도</option>`).join('');
+            const itemBtns = [`<button type="button" class="q-filter${specItemFilter === 'ALL' && !specUnverifiedOnly ? ' active' : ''}" onclick="specItemFilter='ALL'; specUnverifiedOnly=false; renderSpecShell()">전체 보기</button>`]
+                .concat(items.map(w => `<button type="button" class="q-filter${specItemFilter === w ? ' active' : ''}" onclick="specItemFilter='${escAttr(w)}'; renderSpecShell()">${escHtml(w)}</button>`))
+                .concat([`<button type="button" class="q-filter q-filter-red${specUnverifiedOnly ? ' active' : ''}" onclick="specUnverifiedOnly=!specUnverifiedOnly; renderSpecShell()">⚠️ 미적용만</button>`])
+                .join('');
+            const fCnt = getSpecActiveFilterCount();
 
             ws.innerHTML = `
                 <div class="alps-panel">
                     <div class="alps-filter-bar">
                         <div class="alps-mob-top">
                             <select class="alps-year-select" onchange="specYear=this.value; specItemFilter='ALL'; specUnverifiedOnly=false; renderSpecShell()">${yearOpts || '<option>데이터 없음</option>'}</select>
+                            <button type="button" class="mob-only mob-filter-btn${specFilterDrawerOpen ? ' open' : ''}" id="specFilterToggleBtn" onclick="toggleSpecFilterDrawer()">⚙️ 필터${fCnt ? `(${fCnt})` : ''} ${specFilterDrawerOpen ? '▴' : '▾'}</button>
+                        </div>
+                        <div class="alps-search-row">
                             <div class="alps-search-wrap">
-                                <input type="text" class="alps-search-input" id="specSearchInp" value="${escAttr(specQuery)}" placeholder="Work No., 부품명, ITEM, Part No, 수지 검색..."
+                                <input type="text" class="alps-search-input" id="specSearchInp" value="${escAttr(specQuery)}" placeholder="🔍 통합검색 (26MT5078, 5078, Part No, 부품명, 수지...)"
                                     oninput="specQuery=this.value; debouncedRun(renderSpecBody)">
                             </div>
+                            <button type="button" class="btn" onclick="resetSpecFilters()">🔄 초기화</button>
                         </div>
-                        <div class="alps-quick-wrap">${itemBtns}</div>
+                        <div class="mob-filter-drawer${specFilterDrawerOpen ? ' open' : ''}" id="specFilterDrawer">
+                            <div class="alps-quick-wrap">${itemBtns}</div>
+                        </div>
                     </div>
                     <div class="${viewMode === 'card' ? 'cards-scroll' : 'alps-table-wrap'}" id="specBodyEl"></div>
                 </div>`;
@@ -1789,21 +1872,28 @@
         function renderSpecBody() {
             const box = document.getElementById('specBodyEl');
             if (!box) return;
-            const db = (alpsData.processByYear || {})[specYear] || {};
+            const allYears = Object.keys(alpsData.processByYear || {}).sort((a, b) => b.localeCompare(a));
+            // 검색어가 입력되면 자동으로 전체 연도 통합검색 (비어있으면 선택한 연도 표시)
+            const targetYears = (specQuery.trim() !== '' || specYear === 'ALL') ? allYears : [specYear].filter(Boolean);
             const thumbs = alpsData.partThumbs || {};
-            const parts = Object.keys(db).sort((a, b) => getAlpsVal(db[a], 'Work No.').localeCompare(getAlpsVal(db[b], 'Work No.')));
 
             let totalUnverifiedCells = 0;
             const rows = [];
-            for (const partNo of parts) {
-                const p = db[partNo];
-                const pendingCnt = countAlpsPending(partNo, p);
-                totalUnverifiedCells += pendingCnt;
-                if (specUnverifiedOnly && pendingCnt === 0) continue;
-                if (specItemFilter !== 'ALL' && !getAlpsVal(p, 'ITEM').startsWith(specItemFilter)) continue;
-                const searchStr = (partNo + ' ' + SPEC_COLUMNS.map(c => getAlpsVal(p, c)).join(' ')).toLowerCase();
-                if (!matchSearchQuery(searchStr, null, specQuery)) continue;
-                rows.push({ year: specYear, partNo, p, pendingCnt, thumb: thumbs[partNo] || '' });
+            for (const yr of targetYears) {
+                const db = (alpsData.processByYear || {})[yr] || {};
+                const parts = Object.keys(db).sort((a, b) => getAlpsVal(db[a], 'Work No.').localeCompare(getAlpsVal(db[b], 'Work No.')));
+                for (const partNo of parts) {
+                    const p = db[partNo];
+                    const pendingCnt = countAlpsPending(partNo, p);
+                    totalUnverifiedCells += pendingCnt;
+                    if (specUnverifiedOnly && pendingCnt === 0) continue;
+                    if (specItemFilter !== 'ALL' && !getAlpsVal(p, 'ITEM').startsWith(specItemFilter)) continue;
+                    const rawWorkNo = getAlpsVal(p, 'Work No.');
+                    const wm = buildWorkSearchMeta(yr, rawWorkNo, '신작');
+                    const searchStr = (yr + '년 ' + partNo + ' ' + wm.tokens + ' ' + SPEC_COLUMNS.map(c => getAlpsVal(p, c)).join(' ')).toLowerCase();
+                    if (!matchSearchQuery(searchStr, wm.numInt, specQuery)) continue;
+                    rows.push({ year: yr, partNo, p, pendingCnt, workCode: wm.code, workExtra: wm.extra, thumb: thumbs[partNo] || '' });
+                }
             }
 
             const ub = document.getElementById('unverified-badge');
@@ -1823,23 +1913,23 @@
             if (viewMode === 'card') {
                 box.innerHTML = `<div class="cards-wrap">${rows.map((it, idx) => {
                     const p = it.p;
-                    const workNo = getAlpsVal(p, 'Work No.');
                     const ceNo = getAlpsVal(p, 'CE No.');
                     const item = getAlpsVal(p, 'ITEM');
                     const partName = getAlpsVal(p, 'Part Name');
                     const customer = getAlpsVal(p, 'Customer');
-                    const cap = `${workNo ? '[' + workNo + '] ' : ''}${it.partNo}${partName ? ' · ' + partName : ''}`;
+                    const cap = `${it.workCode ? '[' + it.workCode + '] ' : ''}${it.partNo}${partName ? ' · ' + partName : ''}`;
                     const thumbHtml = it.thumb
                         ? `<div class="spec-card-thumb" onclick="openImgZoom(event,'${escAttr(it.partNo)}','${escAttr(cap)}')" title="탭하여 제품 이미지 확대"><img src="${it.thumb}" loading="lazy" alt="${escAttr(it.partNo)}"></div>`
                         : '';
                     return `<div class="m-card" onclick="openAlpsPartDetail(${idx})">
                         <div class="m-card-top">
                             <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-                                ${workNo ? `<span class="m-work-badge">W.${escHtml(workNo)}</span>` : ''}
+                                ${it.workCode ? `<span class="m-work-badge">${escHtml(it.workCode)}</span>` : ''}
                                 <span class="m-no">${escHtml(it.partNo)}</span>
                             </div>
                             ${it.pendingCnt > 0 ? `<span class="status-badge status-update">미적용 ${it.pendingCnt}</span>` : `<span class="status-badge status-o">확정</span>`}
                         </div>
+                        ${it.workExtra ? `<div class="m-work-extra" style="margin-bottom:4px;">${escHtml(it.workExtra)}</div>` : ''}
                         <div class="spec-card-body">
                             <div class="spec-card-info">
                                 <div class="m-model">${escHtml(item || '-')}</div>
@@ -1865,9 +1955,9 @@
                     </div>`;
                 }).join('')}</div>`;
             } else {
-                // 표 보기: Work No.(고정) + Part No.(고정) + 제품 이미지 + 대시보드 4대 현황 + 공정사양서 전체 항목!
+                // 표 보기: Work No.(통일 배지 고정) + Part No.(고정) + 제품 이미지 + 대시보드 4대 현황 + 공정사양서 전체 항목!
                 const extraCols = SPEC_COLUMNS.filter(c => c !== 'Work No.' && c !== 'Part No.');
-                const wWork = (window.innerWidth <= 1024 || window.innerHeight <= 540) ? 58 : 68;
+                const wWork = (window.innerWidth <= 1024 || window.innerHeight <= 540) ? 82 : 92;
                 const wPartNo = (window.innerWidth <= 1024 || window.innerHeight <= 540) ? 102 : 118;
                 const stWork = `left:0px; width:${wWork}px; min-width:${wWork}px; max-width:${wWork}px;`;
                 const stPartNo = `left:${wWork}px; width:${wPartNo}px; min-width:${wPartNo}px; max-width:${wPartNo}px; border-right:2px solid #94a3b8;`;
@@ -1884,9 +1974,8 @@
                 </tr>`;
 
                 const body = rows.map((it, idx) => {
-                    const workNo = getAlpsVal(it.p, 'Work No.');
                     const partName = getAlpsVal(it.p, 'Part Name');
-                    const cap = `${workNo ? '[' + workNo + '] ' : ''}${it.partNo}${partName ? ' · ' + partName : ''}`;
+                    const cap = `${it.workCode ? '[' + it.workCode + '] ' : ''}${it.partNo}${partName ? ' · ' + partName : ''}`;
                     const imgCell = it.thumb
                         ? `<img class="part-thumb-img" src="${it.thumb}" loading="lazy" alt="${escAttr(it.partNo)}" onclick="openImgZoom(event,'${escAttr(it.partNo)}','${escAttr(cap)}')" title="클릭하여 제품 이미지 크게 보기">`
                         : `<span style="color:#cbd5e1;">-</span>`;
@@ -1904,7 +1993,7 @@
                     }).join('');
 
                     return `<tr onclick="openAlpsPartDetail(${idx})">
-                        <td class="col-sticky-0" style="${stWork} color:#dc3545; font-weight:bold;">${escHtml(workNo)}</td>
+                        <td class="col-sticky-0" style="${stWork}" title="${escAttr(it.workExtra || it.workCode)}">${it.workCode ? `<span class="m-work-badge">${escHtml(it.workCode)}</span>` : '-'}</td>
                         <td class="col-sticky-0" style="${stPartNo} color:#0056b3; font-weight:bold;">${escHtml(it.partNo)}</td>
                         <td class="part-thumb-cell">${imgCell}</td>
                         <td>${it.pendingCnt > 0 ? `<span class="status-badge status-update" title="${it.pendingCnt}개 항목 미적용">미확정</span>` : `<span class="status-badge status-o">확정</span>`}</td>
@@ -1922,14 +2011,14 @@
             const it = lastSpecRows[idx];
             if (!it) return;
             const p = it.p, partNo = it.partNo, year = it.year;
-            const workNo = getAlpsVal(p, 'Work No.'), item = getAlpsVal(p, 'ITEM'), partName = getAlpsVal(p, 'Part Name');
+            const item = getAlpsVal(p, 'ITEM'), partName = getAlpsVal(p, 'Part Name');
             const reqMap = (alpsData.reqSummary || {})[partNo] || {};
-            document.getElementById('detailTitle').textContent = `[${year}년${workNo ? ' · W.' + workNo : ''}] ${partNo} · ${item}`;
-            lastDetailText = `${workNo ? workNo + ' ' : ''}${partNo} ${item} ${partName}`.trim();
+            document.getElementById('detailTitle').textContent = `[${year}년${it.workCode ? ' · ' + it.workCode : ''}] ${partNo} · ${item}`;
+            lastDetailText = `${it.workCode ? it.workCode + ' ' : ''}${partNo} ${item} ${partName}`.trim();
 
             let html = '';
             if (it.thumb) {
-                const cap = `${workNo ? '[' + workNo + '] ' : ''}${partNo}${partName ? ' · ' + partName : ''}`;
+                const cap = `${it.workCode ? '[' + it.workCode + '] ' : ''}${partNo}${partName ? ' · ' + partName : ''}`;
                 html += `<div class="detail-thumb-box"><img src="${it.thumb}" alt="${escAttr(partNo)}" onclick="openImgZoom(event,'${escAttr(partNo)}','${escAttr(cap)}')" title="클릭하여 크게 보기"><div style="font-size:11px;color:#64748b;margin-top:4px;">🔍 이미지를 누르면 크게 확대됩니다</div></div>`;
             }
             html += `<div class="detail-sec-title">문서 진행 현황</div>`;
@@ -1957,14 +2046,32 @@
                 const hist = (p[col] && Array.isArray(p[col].history)) ? p[col].history : [];
                 if (!val && hist.length === 0) continue;
                 const hHtml = hist.length ? `<div style="margin-top:3px;font-size:11px;color:#666;">${hist.slice(-3).map(h => `• 이전: ${escHtml(h.value ?? '')} (${escHtml(h.date || '')})`).join('<br>')}</div>` : '';
-                html += `<div class="detail-row"><div class="detail-k">${escHtml(col)}</div><div class="detail-v">${escHtml(val || '-')}${hHtml}</div></div>`;
+                const dispHtml = (col === 'Work No.' && it.workCode)
+                    ? `<span class="m-work-badge">${escHtml(it.workCode)}</span>${it.workExtra ? ` <span class="m-work-extra">${escHtml(it.workExtra)}</span>` : ''}`
+                    : escHtml(val || '-');
+                html += `<div class="detail-row"><div class="detail-k">${escHtml(col)}</div><div class="detail-v">${dispHtml}${hHtml}</div></div>`;
             }
             showDetailModal(html, '', false);
         }
 
         // ==========================================================
-        // ⚙️ 탭 4: 사출기/레진 정보 (사내 원본 그대로 + 3열 상세 팝업)
+        // ⚙️ 탭 3: 사출기/레진 정보 (모바일 접이식 필터 통합 + 3열 상세 팝업)
         // ==========================================================
+        function toggleMachFilterDrawer() {
+            machFilterDrawerOpen = !machFilterDrawerOpen;
+            const dr = document.getElementById('machFilterDrawer');
+            const btn = document.getElementById('machFilterToggleBtn');
+            if (dr) dr.classList.toggle('open', machFilterDrawerOpen);
+            if (btn) {
+                btn.classList.toggle('open', machFilterDrawerOpen);
+                const cnt = machFilters.length;
+                btn.textContent = `⚙️ 필터${cnt ? `(${cnt})` : ''} ${machFilterDrawerOpen ? '▴' : '▾'}`;
+            }
+        }
+        function resetMachFilters() {
+            machQuery = ''; machFilters = []; machLimit = 300;
+            renderMachShell();
+        }
         function getMachFilterCandidates(sObj) {
             if (!sObj || !sObj.showFilters) return [];
             if (sObj.filterList && sObj.filterList.trim() !== '') return sObj.filterList.split('|').map(s => s.trim()).filter(Boolean);
@@ -1986,18 +2093,23 @@
                 ? `<button type="button" class="q-filter${machFilters.length === 0 ? ' active' : ''}" onclick="machFilters=[]; machLimit=300; renderMachShell()">전체 보기</button>` +
                   filters.map(c => `<button type="button" class="q-filter${machFilters.includes(c) ? ' active' : ''}" onclick="toggleMachFilter('${escAttr(c)}')">${escHtml(c)}</button>`).join('')
                 : '';
+            const fCnt = machFilters.length;
 
             ws.innerHTML = `
                 <div class="alps-panel">
                     <div class="alps-filter-bar">
                         <div class="alps-mob-top">
                             <select class="alps-year-select" id="machSheetSel" onchange="machSheet=this.value; machFilters=[]; machLimit=300; renderMachShell()">${sheetOpts || '<option>시트 없음</option>'}</select>
+                            ${filters.length > 0 ? `<button type="button" class="mob-only mob-filter-btn${machFilterDrawerOpen ? ' open' : ''}" id="machFilterToggleBtn" onclick="toggleMachFilterDrawer()">⚙️ 필터${fCnt ? `(${fCnt})` : ''} ${machFilterDrawerOpen ? '▴' : '▾'}</button>` : ''}
+                        </div>
+                        <div class="alps-search-row">
                             <div class="alps-search-wrap">
-                                <input type="text" class="alps-search-input" id="machSearchInp" value="${escAttr(machQuery)}" placeholder="검색 (예: ALKO >=100)"
+                                <input type="text" class="alps-search-input" id="machSearchInp" value="${escAttr(machQuery)}" placeholder="🔍 통합검색 (회사명, 모델명, >=100...)"
                                     oninput="machQuery=this.value; machLimit=300; debouncedRun(renderMachBody)">
                             </div>
+                            <button type="button" class="btn" onclick="resetMachFilters()">🔄 초기화</button>
                         </div>
-                        <div class="alps-quick-wrap">${filterBtns}</div>
+                        ${filters.length > 0 ? `<div class="mob-filter-drawer${machFilterDrawerOpen ? ' open' : ''}" id="machFilterDrawer"><div class="alps-quick-wrap">${filterBtns}</div></div>` : ''}
                     </div>
                     <div class="${viewMode === 'card' ? 'cards-scroll' : 'alps-table-wrap'}" id="machBodyEl"></div>
                 </div>`;
