@@ -288,18 +288,31 @@
             border-right: 2px solid #94a3b8 !important;
             box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
         }
-        /* 폭 초과 품명 부드러운 좌우 슬라이딩(마키) 애니메이션 */
-        .part-clip { width: 100%; overflow: hidden; white-space: nowrap; position: relative; }
-        .part-inner { display: inline-block; white-space: nowrap; will-change: transform; }
-        .part-inner.is-sliding {
-            animation: mtPartSlide var(--slide-dur, 7s) ease-in-out infinite;
+        /* 고정 너비 셀 말줄임표 + 터치 시 셀 너머로 확장되는 인라인 읽기 팝오버 (슬라이딩 없음) */
+        .cell-ellipsis {
+            display: block; width: 100%; overflow: hidden;
+            text-overflow: ellipsis; white-space: nowrap;
         }
-        tr:hover .part-inner.is-sliding { animation-play-state: paused; }
-        @keyframes mtPartSlide {
-            0%, 16% { transform: translateX(0); }
-            46%, 62% { transform: translateX(var(--slide-dist, 0px)); }
-            92%, 100% { transform: translateX(0); }
+        td.peekable-cell { cursor: pointer; }
+        td.peekable-cell.is-peeking {
+            background-color: #dbeafe !important;
         }
+        td.work-click-cell { cursor: pointer; }
+        td.work-click-cell:hover .m-work-badge {
+            background: #1d4ed8; color: #ffffff; border-color: #1d4ed8;
+        }
+        #cellPeekPop {
+            display: none; position: fixed; z-index: 1800;
+            background: #ffffff; color: #0f172a;
+            border: 2px solid #0056b3; border-radius: 7px;
+            padding: 6px 11px; min-height: 32px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.26);
+            font-size: 13px; font-weight: 700; line-height: 1.4;
+            white-space: nowrap; max-width: calc(100vw - 16px);
+            align-items: center; gap: 4px; cursor: pointer;
+        }
+        #cellPeekPop.show { display: inline-flex; }
+        #cellPeekPop.wrap-long { white-space: normal; word-break: break-word; }
         /* PC 넓은 화면에서도 사이드바 접기 지원 */
         .list-layout.sidebar-collapsed .sidebar { display: none !important; }
 
@@ -417,9 +430,9 @@
         table.meeting-table tbody td {
             padding: 6px 7px; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0;
             vertical-align: middle; color: #0f172a; line-height: 1.3;
-            white-space: nowrap; overflow: hidden;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
         }
-        table.meeting-table tbody tr { cursor: pointer; }
+        table.meeting-table tbody tr { cursor: default; }
         table.meeting-table tbody tr:nth-child(odd) td { background: #ffffff; }
         table.meeting-table tbody tr:nth-child(even) td { background: #f8fafc; }
         table.meeting-table tbody tr:hover td { background: #e0f2fe !important; }
@@ -866,8 +879,11 @@
                 </button>
             </div>
         </div>
-        <div class="meeting-table-wrap" id="meetingTableWrap"></div>
+        <div class="meeting-table-wrap" id="meetingTableWrap" onscroll="hideCellPeek()"></div>
     </div>
+
+    <!-- 잘린 셀 터치 시 셀 너머로 확장되어 전체 내용을 보여주는 인라인 팝오버 -->
+    <div id="cellPeekPop" role="tooltip" onclick="hideCellPeek()" title="탭하면 닫힙니다"></div>
 
     <!-- 제품 이미지 확대 라이트박스 -->
     <div id="imgZoomOverlay" onclick="closeImgZoom()">
@@ -1174,7 +1190,7 @@
             if (lay) lay.classList.toggle('sidebar-collapsed', desktopSidebarCollapsed);
             const btn = document.getElementById('btnSidebarToggle');
             if (btn) btn.textContent = desktopSidebarCollapsed ? '▶ 연도목록' : '◀ 목록접기';
-            requestAnimationFrame(applyPartNameMarquee);
+            hideCellPeek();
         }
         function updatePwaInstallButtons(show) {
             const b1 = document.getElementById('loginPwaBtn');
@@ -1361,28 +1377,60 @@
             if (workerCol === -1) workerCol = (cadCol !== -1) ? cadCol : (camCol !== -1 ? camCol : salesCol);
             return { colCnt, labels, r0, r1, partCol, orderCol, dueCol, salesCol, workerCol, camCol, cadCol, refNoteCol, ordererCol, molderCol, noteCol, shrinkCol, resinCol };
         }
-        // 표의 폭을 넘는 긴 텍스트 셀(제작리스트 품명 · 아침회의 모델/품명/담당자 등)에 부드러운 좌우 슬라이딩 자동 적용
-        function applyMarqueeIn(rootSelector) {
-            const clips = document.querySelectorAll(`${rootSelector} .part-clip`);
-            clips.forEach(clip => {
-                const inner = clip.firstElementChild;
-                if (!inner) return;
-                inner.classList.remove('is-sliding');
-                const overflow = inner.scrollWidth - clip.clientWidth;
-                if (overflow > 3) {
-                    const dist = -(overflow + 12);
-                    const dur = Math.max(5.0, Math.min(18, (overflow / 26) + 4.0));
-                    inner.style.setProperty('--slide-dist', dist + 'px');
-                    inner.style.setProperty('--slide-dur', dur.toFixed(1) + 's');
-                    inner.classList.add('is-sliding');
-                }
-            });
+        // 잘린 셀 클릭 시 셀 위치에서 옆으로 확장되어 전체 내용을 읽을 수 있게 표시 (슬라이딩 없음)
+        let activePeekTd = null;
+        function hideCellPeek() {
+            const pop = document.getElementById('cellPeekPop');
+            if (pop) { pop.classList.remove('show', 'wrap-long'); pop.innerHTML = ''; }
+            if (activePeekTd) { activePeekTd.classList.remove('is-peeking'); activePeekTd = null; }
         }
-        function applyPartNameMarquee() { applyMarqueeIn('#listBodyEl'); }
-        function applyMeetingMarquee() { applyMarqueeIn('#meetingTableWrap'); }
+        function handleCellPeekClick(e, td) {
+            if (e) e.stopPropagation();
+            if (!td) return;
+            if (activePeekTd === td) { hideCellPeek(); return; }
+            const el = td.querySelector('.cell-ellipsis') || td;
+            const isOverflowing = (el.scrollWidth > el.clientWidth + 2);
+            if (!isOverflowing) { hideCellPeek(); return; }
+
+            hideCellPeek();
+            const pop = document.getElementById('cellPeekPop');
+            if (!pop) return;
+            activePeekTd = td;
+            td.classList.add('is-peeking');
+
+            pop.innerHTML = el.innerHTML;
+            pop.style.fontSize = getComputedStyle(td).fontSize;
+            pop.classList.remove('wrap-long');
+            const rect = td.getBoundingClientRect();
+            pop.style.minWidth = Math.max(rect.width, 80) + 'px';
+            pop.style.left = Math.max(8, rect.left) + 'px';
+            pop.style.top = Math.max(6, rect.top - 2) + 'px';
+            pop.classList.add('show');
+
+            // 화면 우측·하단을 벗어나지 않도록 자동 위치 보정 및 초장문 줄바꿈
+            let pr = pop.getBoundingClientRect();
+            const maxW = window.innerWidth - 16;
+            if (pr.width > maxW) {
+                pop.classList.add('wrap-long');
+                pop.style.left = '8px';
+                pr = pop.getBoundingClientRect();
+            } else if (pr.right > window.innerWidth - 8) {
+                pop.style.left = Math.max(8, window.innerWidth - pr.width - 8) + 'px';
+                pr = pop.getBoundingClientRect();
+            }
+            if (pr.bottom > window.innerHeight - 8) {
+                pop.style.top = Math.max(6, window.innerHeight - pr.height - 8) + 'px';
+            }
+        }
+        document.addEventListener('click', (e) => {
+            if (!activePeekTd) return;
+            const pop = document.getElementById('cellPeekPop');
+            if (pop && (pop.contains(e.target) || activePeekTd.contains(e.target))) return;
+            hideCellPeek();
+        });
         window.addEventListener('resize', () => {
+            hideCellPeek();
             debouncedRun(() => {
-                applyPartNameMarquee();
                 if (meetingMode) renderMeetingTable();
             });
         });
@@ -1809,7 +1857,8 @@
                                 : `<span class="m-work-badge" title="${escAttr(it.workExtra || it.row[0] || '')}">${escHtml(it.workCode || it.row[0])}</span>`;
                         }
                         if (c === m.partCol) {
-                            cellHtml = `<div class="part-clip"><span class="part-inner">${cellHtml}</span></div>`;
+                            cls += ' peekable-cell';
+                            cellHtml = `<span class="cell-ellipsis">${cellHtml}</span>`;
                         }
                         if (c === m.dueCol && it.diffDays !== null) {
                             if (it.diffDays <= 2) cls += ' due-urgent';
@@ -1823,7 +1872,8 @@
                                     : `<span style="color:#6f42c1;font-weight:bold;">${cellHtml} <span style="font-size:10.5px;">(${escHtml(it.refInfo.worker)})</span></span>`;
                             }
                         }
-                        tr += `<td${cls.trim() ? ` class="${cls.trim()}"` : ''}${st ? ` style="${st}"` : ''}>${cellHtml}</td>`;
+                        const tdClick = (c === m.partCol) ? ` onclick="handleCellPeekClick(event, this)"` : '';
+                        tr += `<td${cls.trim() ? ` class="${cls.trim()}"` : ''}${st ? ` style="${st}"` : ''}${tdClick}>${cellHtml}</td>`;
                     }
                     if (showRef) tr += `<td style="color:#15803d;font-weight:bold;">${escHtml(it.refInfo?.moldBase || '')}</td>`;
                     return tr + '</tr>';
@@ -1839,7 +1889,7 @@
             }).join('');
 
             wrap.innerHTML = tablesHtml;
-            requestAnimationFrame(applyPartNameMarquee);
+            wrap.onscroll = hideCellPeek;
             // 단일 연도만 볼 때는 하단 최신 행으로, 2개 이상 연도(예: 2027+2026) 선택 시에는 최신 연도(2027)가 맨 위에 바로 보이도록!
             if (groups.length === 1 && !listQuery.trim()) {
                 wrap.scrollTop = wrap.scrollHeight;
@@ -2268,6 +2318,7 @@
             } catch { }
         }
         function exitMeetingMode() {
+            hideCellPeek();
             meetingMode = false;
             const ov = document.getElementById('meetingOverlay');
             if (ov) ov.classList.remove('active');
@@ -2278,17 +2329,20 @@
             } catch { }
         }
         function setMeetingSheetFilter(cat) {
+            hideCellPeek();
             meetingSheetFilter = cat;
             renderMeetingChips();
             renderMeetingTable();
         }
         function toggleMeetingSort() {
+            hideCellPeek();
             meetingSort = (meetingSort === 'due') ? 'no' : 'due';
             const btn = document.getElementById('meetingSortBtn');
             if (btn) btn.textContent = (meetingSort === 'due') ? '📅 납기순' : '🔢 번호순';
             renderMeetingTable();
         }
         function toggleMeetingFitWidth() {
+            hideCellPeek();
             meetingFitWidth = !meetingFitWidth;
             updateMeetingFitBtn();
             renderMeetingTable();
@@ -2306,7 +2360,7 @@
             meetingScaleIdx = next;
             const ov = document.getElementById('meetingOverlay');
             if (ov) ov.style.setProperty('--meeting-scale', String(MEETING_SCALE_STEPS[meetingScaleIdx]));
-            requestAnimationFrame(applyMeetingMarquee);
+            hideCellPeek();
             showToast(`🔤 회의화면 글자 크기: ${Math.round(MEETING_SCALE_STEPS[meetingScaleIdx] * 100)}%`);
         }
         function renderMeetingChips() {
@@ -2415,7 +2469,7 @@
             }
 
             const isNarrow = window.innerWidth <= 900;
-            // 기본 너비: 모델 20% 축소(72/90px), 품명은 줄인 모델 너비의 2배(144/180px) 고정 + 워크넘버·모델·품명 3열 고정
+            // 기본 너비: 모델 20% 축소(72/90px), 품명=모델×2(144/180px) 3열 고정 + 납기·수축율·수지 잘림 없이 자동 맞춤
             const wWork = isNarrow ? 74 : 84;
             const wModel = isNarrow ? 72 : 90;
             const wPart = wModel * 2;
@@ -2423,19 +2477,19 @@
             const wNote = isNarrow ? 130 : 155;
             const wRef = isNarrow ? 130 : 155;
 
-            const slideWrap = (innerHtml) => `<div class="part-clip"><span class="part-inner">${innerHtml}</span></div>`;
+            const ellWrap = (innerHtml) => `<span class="cell-ellipsis">${innerHtml}</span>`;
 
             let colgroupHtml = '';
             let thWorkCls = '', thWorkSt = '', thModelCls = '', thModelSt = '', thPartCls = '', thPartSt = '';
-            let tdStaffSt = '', tdNoteSt = '', tdRefSt = '';
+            let tdDueSt = '', tdStaffSt = '', tdShrinkSt = '', tdResinSt = '', tdNoteSt = '', tdRefSt = '';
 
             if (meetingFitWidth) {
-                // 화면 너비 맞춤 모드: 11개 컬럼 합계 100% (품명 17% = 모델 8.5%의 정확히 2배)
+                // 화면 너비 맞춤 모드: 납기(12%)·수축율(7.5%)·수지(8.5%) 넉넉히 배분, 품명(16%)=모델(8%)×2, 합계 100%
                 colgroupHtml = `<colgroup>
-                    <col style="width:10%"><col style="width:8.5%"><col style="width:17%">
-                    <col style="width:9.5%"><col style="width:13.5%"><col style="width:5.5%">
-                    <col style="width:6.5%"><col style="width:7%"><col style="width:7%">
-                    <col style="width:7.75%"><col style="width:7.75%">
+                    <col style="width:9.5%"><col style="width:8%"><col style="width:16%">
+                    <col style="width:12%"><col style="width:12%"><col style="width:7.5%">
+                    <col style="width:8.5%"><col style="width:6.5%"><col style="width:6.5%">
+                    <col style="width:6.75%"><col style="width:6.75%">
                 </colgroup>`;
             } else {
                 thWorkCls = 'm-col-fix';
@@ -2444,7 +2498,10 @@
                 thModelSt = `left:${wWork}px; width:${wModel}px; min-width:${wModel}px; max-width:${wModel}px;`;
                 thPartCls = 'm-col-fix m-col-fix-last';
                 thPartSt = `left:${wWork + wModel}px; width:${wPart}px; min-width:${wPart}px; max-width:${wPart}px;`;
+                tdDueSt = 'min-width:118px; width:1%;';
                 tdStaffSt = `width:${wStaff}px; min-width:${wStaff}px; max-width:${wStaff}px;`;
+                tdShrinkSt = 'min-width:74px; width:1%;';
+                tdResinSt = 'min-width:88px; width:1%;';
                 tdNoteSt = `width:${wNote}px; min-width:${wNote}px; max-width:${wNote}px;`;
                 tdRefSt = `width:${wRef}px; min-width:${wRef}px; max-width:${wRef}px;`;
             }
@@ -2453,22 +2510,24 @@
                 <th class="${thWorkCls}" style="${thWorkSt}">워크넘버</th>
                 <th class="${thModelCls}" style="${thModelSt}">모델</th>
                 <th class="${thPartCls}" style="${thPartSt}">품명</th>
-                <th>납기</th>
+                <th style="${tdDueSt}">납기</th>
                 <th style="${tdStaffSt}">메인텍 담당자</th>
-                <th>수축율</th>
-                <th>수지</th>
+                <th style="${tdShrinkSt}">수축율</th>
+                <th style="${tdResinSt}">수지</th>
                 <th>발주처</th>
                 <th>사출처</th>
                 <th style="${tdNoteSt}">특이사항</th>
                 <th style="${tdRefSt}">참고사항</th>
             </tr>`;
 
+            const compactFitDate = meetingFitWidth && window.innerWidth <= 700;
             const body = items.map((it, idx) => {
                 let dueCell = `<span class="due-pill none">미지정</span>`;
                 if (it.dueStr) {
+                    const dispDate = compactFitDate ? it.dueStr.replace(/^20(\d{2})-/, '$1-') : it.dueStr;
                     const dTag = (it.diffDays !== null) ? ` D-${it.diffDays}` : '';
                     const cls = (it.diffDays !== null && it.diffDays <= 2) ? 'urgent' : ((it.diffDays !== null && it.diffDays <= 7) ? 'soon' : 'normal');
-                    dueCell = `<span class="due-pill ${cls}">${escHtml(it.dueStr)}${dTag}</span>`;
+                    dueCell = `<span class="due-pill ${cls}">${escHtml(dispDate)}${dTag}</span>`;
                 }
                 const staffTags = [
                     it.sales ? `<span class="staff-tag"><b>영업</b>${escHtml(it.sales)}</span>` : '',
@@ -2478,25 +2537,25 @@
                 ].filter(Boolean).join('') || '<span style="color:#94a3b8;">-</span>';
 
                 const workHtml = `<span class="m-work-badge">${escHtml(it.workCode)}</span>`;
-                const fitCell = (html) => meetingFitWidth ? slideWrap(html) : html;
+                const peekAttr = `onclick="handleCellPeekClick(event, this)"`;
 
-                return `<tr onclick="openMeetingDetail(${idx})">
-                    <td class="${thWorkCls}" style="${thWorkSt} text-align:center;">${fitCell(workHtml)}</td>
-                    <td class="${thModelCls}" style="${thModelSt} font-weight:800;">${slideWrap(escHtml(it.model || '-'))}</td>
-                    <td class="${thPartCls} m-part-cell" style="${thPartSt}">${slideWrap(escHtml(it.part || '-'))}</td>
-                    <td style="text-align:center;">${fitCell(dueCell)}</td>
-                    <td class="m-staff-cell" style="${tdStaffSt}">${slideWrap(staffTags)}</td>
-                    <td style="text-align:center;">${fitCell(escHtml(it.shrink || '-'))}</td>
-                    <td style="text-align:center;">${fitCell(escHtml(it.resin || '-'))}</td>
-                    <td style="text-align:center;">${fitCell(escHtml(it.orderer || '-'))}</td>
-                    <td style="text-align:center;">${fitCell(escHtml(it.molder || '-'))}</td>
-                    <td class="m-note-cell" style="${tdNoteSt}">${slideWrap(escHtml(it.note || '-'))}</td>
-                    <td class="m-note-cell" style="${tdRefSt}">${slideWrap(escHtml(it.refNote || '-'))}</td>
+                return `<tr>
+                    <td class="${thWorkCls} work-click-cell" style="${thWorkSt} text-align:center;" onclick="hideCellPeek(); openMeetingDetail(${idx})" title="클릭하여 전체 상세 정보 보기">${workHtml}</td>
+                    <td class="${thModelCls} peekable-cell" style="${thModelSt} font-weight:800;" ${peekAttr}>${ellWrap(escHtml(it.model || '-'))}</td>
+                    <td class="${thPartCls} m-part-cell peekable-cell" style="${thPartSt}" ${peekAttr}>${ellWrap(escHtml(it.part || '-'))}</td>
+                    <td class="peekable-cell" style="${tdDueSt} text-align:center;" ${peekAttr}>${ellWrap(dueCell)}</td>
+                    <td class="m-staff-cell peekable-cell" style="${tdStaffSt}" ${peekAttr}>${ellWrap(staffTags)}</td>
+                    <td class="peekable-cell" style="${tdShrinkSt} text-align:center;" ${peekAttr}>${ellWrap(escHtml(it.shrink || '-'))}</td>
+                    <td class="peekable-cell" style="${tdResinSt} text-align:center;" ${peekAttr}>${ellWrap(escHtml(it.resin || '-'))}</td>
+                    <td class="peekable-cell" style="text-align:center;" ${peekAttr}>${ellWrap(escHtml(it.orderer || '-'))}</td>
+                    <td class="peekable-cell" style="text-align:center;" ${peekAttr}>${ellWrap(escHtml(it.molder || '-'))}</td>
+                    <td class="m-note-cell peekable-cell" style="${tdNoteSt}" ${peekAttr}>${ellWrap(escHtml(it.note || '-'))}</td>
+                    <td class="m-note-cell peekable-cell" style="${tdRefSt}" ${peekAttr}>${ellWrap(escHtml(it.refNote || '-'))}</td>
                 </tr>`;
             }).join('');
 
+            hideCellPeek();
             wrap.innerHTML = `<table class="meeting-table${meetingFitWidth ? ' is-fit-width' : ''}">${colgroupHtml}<thead>${head}</thead><tbody>${body}</tbody></table>`;
-            requestAnimationFrame(applyMeetingMarquee);
         }
         function openMeetingDetail(idx) {
             const it = lastMeetingItems[idx];
@@ -2539,6 +2598,7 @@
         }
         window.addEventListener('keydown', e => {
             if (e.key !== 'Escape') return;
+            if (activePeekTd) { hideCellPeek(); return; }
             const zm = document.getElementById('imgZoomOverlay');
             const dm = document.getElementById('detailModal');
             if (zm && zm.style.display === 'flex') { closeImgZoom(); return; }
